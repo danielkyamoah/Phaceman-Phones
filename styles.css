@@ -663,8 +663,7 @@ footer .copyright {
     left: 50%;
     right: auto;
     transform: translateX(-50%);
-    width: 470px;
-    height: 470px;
+    animation-name: float-centered-mobile;
   }
   .floating-card {
     right: 10%;
@@ -716,8 +715,14 @@ footer .copyright {
     height: 390px;
   }
   .flyer {
-    width: 380px;
-    height: 380px;
+    left: 50%;
+    right: auto;
+    top: 0;
+    width: min(380px, calc(100vw - 24px));
+    height: auto;
+    aspect-ratio: 1;
+    transform: translateX(-50%);
+    animation-name: float-centered-mobile;
   }
   .floating-card {
     bottom: 25px;
@@ -1015,6 +1020,15 @@ footer .copyright {
   }
   50% {
     transform: translateY(-10px) rotate(1deg);
+  }
+}
+@keyframes float-centered-mobile {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateX(-50%) translateY(-10px) rotate(1deg);
   }
 }
 @keyframes pulse-ring {
