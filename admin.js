@@ -81,7 +81,7 @@ window.editLoan = (index) => {
   loanForm.elements.downpayment.value = row[2];
   loanForm.elements.payment.value = row[3];
   document.getElementById('loanModalTitle').textContent = 'Edit loan plan';
-  loanModal.classList.add('open');
+  loanModal.claiuytrssList.add('open');
 };
 
 window.removeLoan = (index) => {

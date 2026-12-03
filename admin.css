@@ -209,6 +209,7 @@ body.admin-body {
 }
 .table-wrap {
   overflow-x: auto;
+  width: 100%;
 }
 table {
   width: 100%;
@@ -603,7 +604,6 @@ td {
   }
   .table-wrap {
     width: 100%;
-    -webkit-overflow-scrolling: touch;
   }
 }
 

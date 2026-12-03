@@ -1,20 +1,48 @@
-export default async function handler(request, response) {
-    const { ADMIN_PASSWORD, ADMIN_SESSION_SECRET } = process.env;
+const COOKIE_NAME = 'phaceman_admin';
 
-    if (!ADMIN_PASSWORD || !ADMIN_SESSION_SECRET) {
-        return response.status(500).json({ error: 'Authentication environment variables are not configured.' });
+async function getSupabaseUser(accessToken) {
+    const { SUPABASE_URL, SUPABASE_ANON_KEY } = process.env;
+
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+        return { error: 'Supabase environment variables are not configured.' };
     }
 
-    if (request.method === 'POST') {
-        const password = String(request.body?.password || '');
-
-        if (password !== ADMIN_PASSWORD) {
-            return response.status(401).json({ error: 'Incorrect password.' });
+    const supabaseResponse = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+        headers: {
+            Authorization: `Bearer ${accessToken}`,
+            apikey: SUPABASE_ANON_KEY
         }
+    });
 
-        const secure = request.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
-        response.setHeader('Set-Cookie', `phaceman_admin=${encodeURIComponent(ADMIN_SESSION_SECRET)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=28800${secure}`);
-        return response.status(200).json({ success: true });
+    if (!supabaseResponse.ok) return { error: 'Invalid or expired login.' };
+
+    const user = await supabaseResponse.json();
+    const allowedEmail = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+    const email = String(user.email || '').trim().toLowerCase();
+
+    if (!allowedEmail || email !== allowedEmail) {
+        return { error: 'This email is not authorized for admin access.' };
+    }
+
+    return { user };
+}
+
+export default async function handler(request, response) {
+    if (request.method === 'POST') {
+        const accessToken = String(request.body?.accessToken || '');
+
+        if (!accessToken) return response.status(400).json({ error: 'Missing Supabase access token.' });
+
+        try {
+            const result = await getSupabaseUser(accessToken);
+            if (result.error) return response.status(401).json({ error: result.error });
+
+            const secure = request.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
+            response.setHeader('Set-Cookie', `${COOKIE_NAME}=${encodeURIComponent(accessToken)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=28800${secure}`);
+            return response.status(200).json({ success: true });
+        } catch (_) {
+            return response.status(500).json({ error: 'Unable to verify authentication.' });
+        }
     }
 
     if (request.method === 'GET') {
@@ -22,15 +50,22 @@ export default async function handler(request, response) {
         const cookie = cookieHeader
             .split(';')
             .map((item) => item.trim())
-            .find((item) => item.startsWith('phaceman_admin='));
+            .find((item) => item.startsWith(`${COOKIE_NAME}=`));
+        const accessToken = cookie ? decodeURIComponent(cookie.split('=').slice(1).join('=')) : '';
 
-        const value = cookie ? decodeURIComponent(cookie.split('=').slice(1).join('=')) : '';
-        return response.status(value === ADMIN_SESSION_SECRET ? 200 : 401).json({ authenticated: value === ADMIN_SESSION_SECRET });
+        if (!accessToken) return response.status(401).json({ authenticated: false });
+
+        try {
+            const result = await getSupabaseUser(accessToken);
+            return response.status(result.error ? 401 : 200).json({ authenticated: !result.error });
+        } catch (_) {
+            return response.status(401).json({ authenticated: false });
+        }
     }
 
     if (request.method === 'DELETE') {
         const secure = request.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
-        response.setHeader('Set-Cookie', `phaceman_admin=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`);
+        response.setHeader('Set-Cookie', `${COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`);
         return response.status(200).json({ success: true });
     }
 

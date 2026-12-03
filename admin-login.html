@@ -16,9 +16,17 @@
       <div>
         <small class="admin-login-kicker">SECURE ACCESS</small>
         <h1>Admin login</h1>
-        <p>Enter the administrator password to continue.</p>
+        <p>Sign in with your authorized administrator email.</p>
       </div>
       <form id="adminLoginForm" class="admin-login-form">
+        <label for="adminEmail">Email</label>
+        <input
+          id="adminEmail"
+          name="email"
+          type="email"
+          autocomplete="email"
+          required
+        />
         <label for="adminPassword">Password</label>
         <input
           id="adminPassword"
@@ -31,40 +39,77 @@
         <button class="button primary" type="submit">Sign in</button>
       </form>
     </main>
-    <script>
-      document
-        .getElementById("adminLoginForm")
-        .addEventListener("submit", async (event) => {
-          event.preventEventDefault?.();
-          event.preventDefault();
-          const password = document.getElementById("adminPassword").value;
-          const error = document.getElementById("adminLoginError");
-          error.textContent = "";
+    <script type="module">
+      const { createClient } =
+        await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
 
-          try {
-            const response = await fetch("/api/auth", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ password }),
-            });
-            const data = await response.json();
+      const error = document.getElementById("adminLoginError");
+      const configResponse = await fetch("/api/public-config", {
+        cache: "no-store",
+      });
 
-            if (!response.ok) {
-              error.textContent = data.error || "Login failed.";
-              return;
+      if (!configResponse.ok) {
+        const data = await configResponse.json().catch(() => ({}));
+        error.textContent = data.error || "Supabase is not configured.";
+      } else {
+        const config = await configResponse.json();
+        const supabase = createClient(
+          config.supabaseUrl,
+          config.supabaseAnonKey,
+        );
+
+        fetch("/api/auth")
+          .then((response) => {
+            if (response.ok) window.location.replace("/admin.html");
+          })
+          .catch(() => {});
+
+        document
+          .getElementById("adminLoginForm")
+          .addEventListener("submit", async (event) => {
+            event.preventDefault();
+            error.textContent = "";
+
+            const email = document.getElementById("adminEmail").value.trim();
+            const password = document.getElementById("adminPassword").value;
+
+            try {
+              const { data, error: loginError } =
+                await supabase.auth.signInWithPassword({
+                  email,
+                  password,
+                });
+
+              if (loginError) {
+                error.textContent = loginError.message;
+                return;
+              }
+
+              const accessToken = data.session?.access_token;
+              if (!accessToken) {
+                error.textContent = "No login session was created.";
+                return;
+              }
+
+              const response = await fetch("/api/auth", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ accessToken }),
+              });
+              const verification = await response.json();
+
+              if (!response.ok) {
+                await supabase.auth.signOut();
+                error.textContent = verification.error || "Login failed.";
+                return;
+              }
+
+              window.location.replace("/admin.html");
+            } catch (_) {
+              error.textContent = "Unable to connect. Please try again.";
             }
-
-            window.location.replace("/admin.html");
-          } catch (_) {
-            error.textContent = "Unable to connect. Please try again.";
-          }
-        });
-
-      fetch("/api/auth")
-        .then((response) => {
-          if (response.ok) window.location.replace("/admin.html");
-        })
-        .catch(() => {});
+          });
+      }
     </script>
   </body>
 </html>
