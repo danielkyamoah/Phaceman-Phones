@@ -1,0 +1,135 @@
+const defaults = [
+  { name: 'iPhone 15 Pro', category: 'iPhone', price: 'GH₵ 8,499', image: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=700&q=85' },
+  { name: 'Apple Watch Series 9', category: 'Watch', price: 'GH₵ 5,299', image: 'https://images.unsplash.com/photo-1434493789847-2f02dc6ca35d?auto=format&fit=crop&w=700&q=85' },
+  { name: 'AirPods Pro', category: 'AirPods', price: 'GH₵ 2,199', image: 'https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?auto=format&fit=crop&w=700&q=85' },
+  { name: '20W USB-C Charger', category: 'Accessories', price: 'GH₵ 349', image: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=700&q=85' }
+];
+
+let products = JSON.parse(localStorage.getItem('phacemanProducts') || 'null') || defaults;
+const grid = document.getElementById('productGrid');
+
+function render(items) {
+  grid.innerHTML = items.map((product, index) => `
+    <article class="product-card">
+      <div class="product-image"><img src="${product.image}" alt="${product.name}" loading="lazy"></div>
+      <div class="product-info"><small>${product.category}</small><h3>${product.name}</h3><div class="price-row"><strong>${product.price}</strong><button class="add-button" aria-label="Order ${product.name}" onclick="placeOrder('${product.name.replace(/'/g, "\\'")}')">+</button></div></div>
+    </article>`).join('') || '<p class="no-results">No products found.</p>';
+}
+render(products);
+
+window.placeOrder = (identifier) => {
+  const product = typeof identifier === 'number'
+    ? products[identifier]
+    : products.find(item => item.name === identifier);
+  if (!product) return;
+  const orders = JSON.parse(localStorage.getItem('phacemanOrders') || '[]');
+  orders.unshift({ id: Date.now(), name: product.name, category: product.category, price: product.price, status: 'New', date: new Date().toISOString() });
+  localStorage.setItem('phacemanOrders', JSON.stringify(orders));
+  window.dispatchEvent(new StorageEvent('storage', { key: 'phacemanOrders', newValue: JSON.stringify(orders) }));
+  const message = encodeURIComponent(`Hello PHACEMAN iCarePro, I would like to order ${product.name} (${product.price}).`);
+  window.open(`https://wa.me/233572797710?text=${message}`, '_blank', 'noopener');
+};
+
+document.querySelectorAll('.category').forEach(button => button.addEventListener('click', () => {
+  document.querySelectorAll('.category').forEach(b => b.classList.remove('active'));
+  button.classList.add('active');
+  const category = button.dataset.category;
+  render(category === 'All' ? products : products.filter(p => p.category === category));
+}));
+
+const searchPanel = document.getElementById('searchPanel');
+const searchInput = document.getElementById('searchInput');
+const searchButton = document.getElementById('searchButton');
+searchButton?.addEventListener('click', () => {
+  const open = searchPanel.classList.toggle('open');
+  searchButton.setAttribute('aria-expanded', String(open));
+  if (open) { searchInput.focus(); }
+});
+document.getElementById('closeSearch')?.addEventListener('click', () => {
+  searchPanel.classList.remove('open');
+  searchButton.setAttribute('aria-expanded', 'false');
+  searchInput.value = '';
+  render(products);
+});
+searchInput?.addEventListener('input', () => {
+  const term = searchInput.value.trim().toLowerCase();
+  render(products.filter(p => `${p.name} ${p.category} ${p.price}`.toLowerCase().includes(term)));
+  document.querySelectorAll('.category').forEach(b => b.classList.remove('active'));
+  document.getElementById('products')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+window.addEventListener('storage', (event) => {
+  if (event.key === 'phacemanProducts') {
+    products = JSON.parse(event.newValue || 'null') || defaults;
+    render(products);
+  }
+});
+
+const revealObserver = 'IntersectionObserver' in window
+  ? new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px' })
+  : null;
+
+function setupReveal(root = document) {
+  root.querySelectorAll('.categories, .section-heading, .product-card, .info-strip, footer').forEach((element, index) => {
+    element.classList.add('reveal');
+    element.style.transitionDelay = `${Math.min(index % 4, 3) * 70}ms`;
+    if (revealObserver) revealObserver.observe(element);
+    else element.classList.add('is-visible');
+  });
+}
+
+setupReveal();
+
+const originalRender = render;
+render = function (items) {
+  originalRender(items);
+  setupReveal(document.getElementById('productGrid'));
+};
+render(products);
+
+const loanDefaults = window.PHACEMAN_LOAN_DEFAULTS;
+
+let loanPlans = JSON.parse(localStorage.getItem('phacemanLoanPlans') || 'null') || loanDefaults;
+if (!localStorage.getItem('phacemanLoanPlans')) {
+  localStorage.setItem('phacemanLoanPlans', JSON.stringify(loanPlans));
+}
+
+function renderLoanTable(planKey) {
+  const container = document.getElementById('loanPricing');
+  if (!container) return;
+  const rows = loanPlans[planKey].map(row => `
+    <tr><td>${row[0]}</td><td><strong>${row[1]}</strong></td><td>${row[2]}</td><td>${row[3]}</td></tr>`).join('');
+  const weekly = planKey === 'fresh-box' ? 'Weekly Payment' : planKey === 'standard' ? 'Monthly Payment' : 'Weekly Payment';
+  container.innerHTML = `
+    <div class="loan-table-wrap">
+      <table class="loan-table">
+        <thead><tr><th>Model</th><th>Price (GH₵)</th><th>Downpayment (GH₵)</th><th>${weekly} (GH₵)</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <p class="loan-note">Prices shown are in Ghana cedis. Contact us to confirm availability and financing terms.</p>`;
+}
+
+document.querySelectorAll('.loan-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.loan-tab').forEach(item => item.classList.remove('active'));
+    tab.classList.add('active');
+    renderLoanTable(tab.dataset.loan);
+  });
+});
+renderLoanTable('standard');
+
+window.addEventListener('storage', (event) => {
+  if (event.key === 'phacemanLoanPlans') {
+    loanPlans = JSON.parse(event.newValue || 'null') || loanDefaults;
+    const activeTab = document.querySelector('.loan-tab.active');
+    renderLoanTable(activeTab?.dataset.loan || 'standard');
+  }
+});

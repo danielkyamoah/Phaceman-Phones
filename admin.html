@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Admin — PHACEMAN iCarePro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body class="admin-body">
+    <aside class="sidebar glass">
+      <a class="brand" href="index.html"
+        ><span class="brand-mark">P</span
+        ><span><strong>PHACEMAN</strong><small>iCarePro</small></span></a
+      >
+      <nav>
+        <a class="side-active" href="#"><span>⌂</span>Overview</a>
+        <a href="#products"><span>▦</span>Products</a>
+        <a href="#orders"><span>◇</span>Orders</a>
+        <a href="#loans"><span>▤</span>Loans</a>
+        <a href="#"><span>♙</span>Customers</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <a href="index.html">← View website</a>
+        <button id="adminLogout" type="button">Log out</button>
+      </div>
+    </aside>
+    <main class="admin-main">
+      <header class="admin-header">
+        <div>
+          <small>ADMIN DASHBOARD</small>
+          <h1>Good morning, Manager</h1>
+        </div>
+        <div class="header-actions">
+          <a class="button back-to-store" href="index.html">← Back to store</a>
+          <button class="icon-button" aria-label="Search">⌕</button>
+        </div>
+      </header>
+      <section class="stats">
+        <article>
+          <span class="stat-icon purple">↗</span>
+          <div>
+            <small>Revenue</small><strong id="revenueCount">GH₵ 0</strong
+            ><em>Current</em>
+          </div>
+        </article>
+        <article>
+          <span class="stat-icon pink">▦</span>
+          <div>
+            <small>Products</small><strong id="productCount">4</strong
+            ><em>Active</em>
+          </div>
+        </article>
+        <article>
+          <span class="stat-icon blue">◇</span>
+          <div>
+            <small>Orders</small><strong id="orderCount">0</strong><em>Live</em>
+          </div>
+        </article>
+      </section>
+      <section class="admin-panel glass" id="products">
+        <div class="panel-heading">
+          <div>
+            <small>CATALOG</small>
+            <h2>Products</h2>
+          </div>
+          <button class="button primary" id="openModal">+ Add product</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="productRows"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="admin-panel glass" id="orders">
+        <div class="panel-heading">
+          <div>
+            <small>SALES</small>
+            <h2>Orders</h2>
+          </div>
+          <button class="button reset-button" id="clearOrders" type="button">
+            Clear orders
+          </button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="orderRows"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="admin-panel glass" id="loans">
+        <div class="panel-heading">
+          <div>
+            <small>FINANCING</small>
+            <h2>Loan prices</h2>
+          </div>
+          <button class="button primary" id="openLoanModal" type="button">
+            + Add loan plan
+          </button>
+        </div>
+        <div class="loan-admin-controls">
+          <label for="loanPlanSelect">Plan type</label>
+          <select id="loanPlanSelect">
+            <option value="standard">Standard Plans</option>
+            <option value="fresh-box">Fresh in Box</option>
+            <option value="installment">Installment Plans</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table class="loan-admin-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Price</th>
+                <th>Downpayment</th>
+                <th>Payment</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="loanRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <div class="modal-backdrop" id="modal">
+      <form class="modal glass" id="productForm">
+        <button type="button" class="close-modal" id="closeModal">×</button
+        ><small>NEW ITEM</small>
+        <h2>Add a product</h2>
+        <label
+          >Product name<input
+            name="name"
+            required
+            placeholder="e.g. iPhone 16" /></label
+        ><label
+          >Category<select name="category">
+            <option>iPhone</option>
+            <option>Watch</option>
+            <option>AirPods</option>
+            <option>Accessories</option>
+          </select></label
+        ><label
+          >Price<input
+            name="price"
+            required
+            placeholder="e.g. GH₵ 6,499" /></label
+        ><label>Image URL<input name="image" placeholder="https://..." /></label
+        ><button class="button primary submit" type="submit">
+          Save product
+        </button>
+      </form>
+    </div>
+    <div class="modal-backdrop" id="loanModal">
+      <form class="modal glass" id="loanForm">
+        <button type="button" class="close-modal" id="closeLoanModal">×</button>
+        <small>LOAN PRICING</small>
+        <h2 id="loanModalTitle">Add a loan plan</h2>
+        <input type="hidden" name="index" value="-1" />
+        <label
+          >Model<input name="model" required placeholder="e.g. iPhone 17 256GB"
+        /></label>
+        <label
+          >Price<input name="price" required placeholder="GH₵ 15,000"
+        /></label>
+        <label
+          >Downpayment<input
+            name="downpayment"
+            required
+            placeholder="GH₵ 6,000"
+        /></label>
+        <label
+          >Weekly / Monthly payment<input
+            name="payment"
+            required
+            placeholder="GH₵ 1,125"
+        /></label>
+        <button class="button primary submit" type="submit">
+          Save loan plan
+        </button>
+      </form>
+    </div>
+    <script src="loan-data.js"></script>
+    <script src="admin.js"></script>
+  </body>
+</html>

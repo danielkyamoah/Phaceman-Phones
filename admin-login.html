@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin Login — PHACEMAN iCarePro</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body class="admin-login-body">
+    <main class="admin-login-card glass">
+      <div class="brand admin-login-brand">
+        <span class="brand-mark">P</span>
+        <span><strong>PHACEMAN</strong><small>iCarePro</small></span>
+      </div>
+      <div>
+        <small class="admin-login-kicker">SECURE ACCESS</small>
+        <h1>Admin login</h1>
+        <p>Enter the administrator password to continue.</p>
+      </div>
+      <form id="adminLoginForm" class="admin-login-form">
+        <label for="adminPassword">Password</label>
+        <input
+          id="adminPassword"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+        />
+        <p id="adminLoginError" class="admin-login-error" role="alert"></p>
+        <button class="button primary" type="submit">Sign in</button>
+      </form>
+    </main>
+    <script>
+      document
+        .getElementById("adminLoginForm")
+        .addEventListener("submit", async (event) => {
+          event.preventEventDefault?.();
+          event.preventDefault();
+          const password = document.getElementById("adminPassword").value;
+          const error = document.getElementById("adminLoginError");
+          error.textContent = "";
+
+          try {
+            const response = await fetch("/api/auth", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ password }),
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+              error.textContent = data.error || "Login failed.";
+              return;
+            }
+
+            window.location.replace("/admin.html");
+          } catch (_) {
+            error.textContent = "Unable to connect. Please try again.";
+          }
+        });
+
+      fetch("/api/auth")
+        .then((response) => {
+          if (response.ok) window.location.replace("/admin.html");
+        })
+        .catch(() => {});
+    </script>
+  </body>
+</html>

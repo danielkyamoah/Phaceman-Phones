@@ -1,0 +1,147 @@
+const defaults = [
+  { name: 'iPhone 15 Pro', category: 'iPhone', price: 'GH₵ 8,499', image: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=700&q=85' },
+  { name: 'Apple Watch Series 9', category: 'Watch', price: 'GH₵ 5,299', image: 'https://images.unsplash.com/photo-1434493789847-2f02dc6ca35d?auto=format&fit=crop&w=700&q=85' },
+  { name: 'AirPods Pro', category: 'AirPods', price: 'GH₵ 2,199', image: 'https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?auto=format&fit=crop&w=700&q=85' },
+  { name: '20W USB-C Charger', category: 'Accessories', price: 'GH₵ 349', image: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=700&q=85' }
+];
+let products = JSON.parse(localStorage.getItem('phacemanProducts') || 'null') || defaults;
+let orders = JSON.parse(localStorage.getItem('phacemanOrders') || '[]');
+const rows = document.getElementById('productRows');
+
+function save() { localStorage.setItem('phacemanProducts', JSON.stringify(products)); render(); }
+function parsePrice(price) { const amount = Number(String(price).replace(/[^0-9.]/g, '')); return Number.isFinite(amount) ? amount : 0; }
+function render() {
+  document.getElementById('productCount').textContent = products.length;
+  rows.innerHTML = products.map((p, i) => `<tr><td><div class="product-cell"><img class="product-thumb" src="${p.image || 'assets/flyer.png'}" alt=""><span>${p.name}</span></div></td><td>${p.category}</td><td><strong>${p.price}</strong></td><td><span class="status">Active</span></td><td><button class="delete-button" aria-label="Delete ${p.name}" onclick="removeProduct(${i})">×</button></td></tr>`).join('');
+  renderOrders();
+}
+function renderOrders() {
+  const orderRows = document.getElementById('orderRows');
+  document.getElementById('orderCount').textContent = orders.length;
+  const revenue = orders.reduce((total, order) => total + parsePrice(order.price), 0);
+  document.getElementById('revenueCount').textContent = `GH₵ ${revenue.toLocaleString()}`;
+  orderRows.innerHTML = orders.map(order => `<tr><td><strong>${order.name}</strong></td><td>${order.category}</td><td>${order.price}</td><td><span class="status">${order.status || 'New'}</span></td><td>${new Date(order.date).toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="5">No orders yet.</td></tr>';
+}
+window.removeProduct = (index) => { if (confirm('Remove this product?')) { products.splice(index, 1); save(); } };
+window.addEventListener('storage', (event) => {
+  if (event.key === 'phacemanProducts') { products = JSON.parse(event.newValue || 'null') || defaults; render(); }
+  if (event.key === 'phacemanOrders') { orders = JSON.parse(event.newValue || '[]'); renderOrders(); }
+});
+render();
+
+const modal = document.getElementById('modal');
+document.getElementById('openModal').onclick = () => modal.classList.add('open');
+document.getElementById('closeModal').onclick = () => modal.classList.remove('open');
+modal.onclick = e => { if (e.target === modal) modal.classList.remove('open') };
+document.getElementById('productForm').onsubmit = e => { e.preventDefault(); const data = new FormData(e.target); products.unshift({ name: data.get('name'), category: data.get('category'), price: data.get('price'), image: data.get('image') || 'assets/flyer.png' }); save(); e.target.reset(); modal.classList.remove('open'); };
+
+document.getElementById('clearOrders').onclick = () => { if (confirm('Clear all orders?')) { orders = []; localStorage.setItem('phacemanOrders', '[]'); renderOrders(); } };
+
+setInterval(() => {
+  const storedProducts = JSON.parse(localStorage.getItem('phacemanProducts') || 'null') || defaults;
+  const storedOrders = JSON.parse(localStorage.getItem('phacemanOrders') || '[]');
+  if (JSON.stringify(products) !== JSON.stringify(storedProducts) || JSON.stringify(orders) !== JSON.stringify(storedOrders)) {
+    products = storedProducts;
+    orders = storedOrders;
+    render();
+  }
+}, 2000);
+
+const loanDefaults = window.PHACEMAN_LOAN_DEFAULTS;
+
+let loanPlans = JSON.parse(localStorage.getItem('phacemanLoanPlans') || 'null') || loanDefaults;
+const loanPlanSelect = document.getElementById('loanPlanSelect');
+const loanRows = document.getElementById('loanRows');
+const loanModal = document.getElementById('loanModal');
+const loanForm = document.getElementById('loanForm');
+
+function renderLoans() {
+  if (!loanRows || !loanPlanSelect) return;
+  const plan = loanPlanSelect.value;
+  loanRows.innerHTML = (loanPlans[plan] || []).map((row, index) => `
+    <tr>
+      <td><strong>${row[0]}</strong></td><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td>
+      <td class="loan-row-actions">
+        <button type="button" class="loan-edit-button" onclick="editLoan(${index})" aria-label="Edit ${row[0]}">Edit</button>
+        <button type="button" class="delete-button" onclick="removeLoan(${index})" aria-label="Delete ${row[0]}">×</button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="5">No loan plans in this category.</td></tr>';
+}
+
+function saveLoans() {
+  localStorage.setItem('phacemanLoanPlans', JSON.stringify(loanPlans));
+  renderLoans();
+}
+
+window.editLoan = (index) => {
+  const row = loanPlans[loanPlanSelect.value][index];
+  loanForm.elements.index.value = index;
+  loanForm.elements.model.value = row[0];
+  loanForm.elements.price.value = row[1];
+  loanForm.elements.downpayment.value = row[2];
+  loanForm.elements.payment.value = row[3];
+  document.getElementById('loanModalTitle').textContent = 'Edit loan plan';
+  loanModal.classList.add('open');
+};
+
+window.removeLoan = (index) => {
+  if (!confirm('Remove this loan plan?')) return;
+  loanPlans[loanPlanSelect.value].splice(index, 1);
+  saveLoans();
+};
+
+loanPlanSelect?.addEventListener('change', renderLoans);
+document.getElementById('openLoanModal')?.addEventListener('click', () => {
+  loanForm.reset();
+  loanForm.elements.index.value = '-1';
+  document.getElementById('loanModalTitle').textContent = 'Add a loan plan';
+  loanModal.classList.add('open');
+});
+document.getElementById('closeLoanModal')?.addEventListener('click', () => loanModal.classList.remove('open'));
+loanModal?.addEventListener('click', (event) => { if (event.target === loanModal) loanModal.classList.remove('open'); });
+
+loanForm?.addEventListener('submit', (event) => {
+  event.preventEventDefault?.();
+  event.preventDefault();
+  const data = new FormData(loanForm);
+  const plan = loanPlanSelect.value;
+  const row = [data.get('model').trim(), data.get('price').trim(), data.get('downpayment').trim(), data.get('payment').trim()];
+  const index = Number(data.get('index'));
+  if (index >= 0) loanPlans[plan][index] = row;
+  else loanPlans[plan].push(row);
+  saveLoans();
+  loanModal.classList.remove('open');
+});
+
+window.addEventListener('storage', (event) => {
+  if (event.key === 'phacemanLoanPlans') {
+    loanPlans = JSON.parse(event.newValue || 'null') || loanDefaults;
+    renderLoans();
+  }
+});
+renderLoans();
+
+async function protectAdminPage() {
+  try {
+    const response = await fetch('/api/auth', { cache: 'no-store' });
+    if (!response.ok) {
+      window.location.replace('/admin-login.html');
+      return false;
+    }
+    return true;
+  } catch (_) {
+    window.location.replace('/admin-login.html');
+    return false;
+  }
+}
+
+protectAdminPage().then((authenticated) => {
+  if (!authenticated) {
+    document.body.style.display = 'none';
+  }
+});
+
+document.getElementById('adminLogout')?.addEventListener('click', async () => {
+  await fetch('/api/auth', { method: 'DELETE' });
+  window.location.replace('/admin-login.html');
+});
