@@ -539,6 +539,9 @@ td {
 @media (max-width: 760px) {
   body.admin-body {
     display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
   }
   .sidebar {
     position: sticky;
@@ -572,6 +575,7 @@ td {
   }
   .admin-main {
     max-width: none;
+    width: 100%;
     padding: 12px;
   }
   .admin-header {
@@ -602,48 +606,20 @@ td {
   .loan-admin-controls select {
     width: 100%;
   }
-  .table-wrap {
+  .table-wrap,
+  .loan-table-wrap {
     width: 100%;
+    max-width: 100%;
   }
 }
 
 @media (max-width: 520px) {
-  .admin-header h1 {
-    font-size: 18px;
+  .admin-login-body {
+    padding: 12px;
   }
-  .header-actions .icon-button {
-    display: none;
-  }
-  .back-to-store {
-    height: 38px;
-    padding: 0 10px;
-    font-size: 12px;
-  }
-  .stats {
-    grid-template-columns: 1fr;
-  }
-  .stats article:last-child {
-    display: none;
-  }
-  .admin-panel {
-    padding: 14px;
-    border-radius: 18px;
-  }
-  .panel-heading {
-    align-items: flex-start;
-  }
-  .panel-heading .button {
-    height: 40px;
-    font-size: 12px;
-  }
-  table {
-    min-width: 620px;
-  }
-  .loan-admin-table {
-    min-width: 650px;
-  }
-  .modal {
-    max-height: calc(100vh - 24px);
-    overflow-y: auto;
+  .admin-login-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 20px;
   }
 }

@@ -38,7 +38,7 @@ export default async function handler(request, response) {
             if (result.error) return response.status(401).json({ error: result.error });
 
             const secure = request.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
-            response.setHeader('Set-Cookie', `${COOKIE_NAME}=${encodeURIComponent(accessToken)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=28800${secure}`);
+            response.setHeader('Set-Cookie', `${COOKIE_NAME}=${encodeURIComponent(accessToken)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=3600${secure}`);
             return response.status(200).json({ success: true });
         } catch (_) {
             return response.status(500).json({ error: 'Unable to verify authentication.' });
