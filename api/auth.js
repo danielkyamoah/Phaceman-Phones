@@ -17,10 +17,10 @@ async function getSupabaseUser(accessToken) {
     if (!supabaseResponse.ok) return { error: 'Invalid or expired login.' };
 
     const user = await supabaseResponse.json();
-    const allowedEmail = ADMIN_EMAIL.trim().toLowerCase();
+       const allowedEmails = ADMIN_EMAIL.split(',').map((item) => item.trim().toLowerCase()).filter(Boolean);
     const email = String(user.email || '').trim().toLowerCase();
 
-    if (email !== allowedEmail) {
+    if (!allowedEmails.includes(email)) {
         return { error: 'This email is not authorized for admin access.' };
     }
 
