@@ -172,3 +172,22 @@ document.addEventListener('keydown', (event) => {
 window.addEventListener('resize', () => {
   if (window.innerWidth > 760) closeAdminMenu();
 });
+
+function updateAdminGreeting() {
+  const greeting = document.getElementById('adminGreeting');
+  if (!greeting) return;
+
+  const hour = new Date().getHours();
+  let timeGreeting = 'Good evening';
+
+  if (hour >= 5 && hour < 12) {
+    timeGreeting = 'Good morning';
+  } else if (hour >= 12 && hour < 17) {
+    timeGreeting = 'Good afternoon';
+  }
+
+  greeting.textContent = `${timeGreeting}, Manager`;
+}
+
+updateAdminGreeting();
+setInterval(updateAdminGreeting, 60 * 1000);
