@@ -367,7 +367,7 @@ video {
 .categories {
   max-width: 1132px;
   margin: 0 auto 70px;
-  height: 92px;
+  height: 85px;
   border-radius: 24px;
   display: flex;
   align-items: center;
@@ -747,11 +747,27 @@ footer .copyright {
     right: 10%;
   }
   .categories {
-    overflow-x: auto;
-    justify-content: flex-start;
+    margin-top: 50px;
+    width: calc(100% - 24px);
+    max-width: 550px;
+    height: auto;
+    min-height: 76px;
+    overflow: hidden;
+    justify-content: space-between;
+    padding: 8px;
   }
   .category {
-    min-width: 150px;
+    min-width: 0;
+    flex: 1 1 0;
+    height: 60px;
+    padding: 6px 4px;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 11px;
+    text-align: center;
+  }
+  .category span {
+    font-size: 16px;
   }
   .product-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -808,6 +824,24 @@ footer .copyright {
   }
   .categories {
     margin: 10px 12px 55px;
+    width: calc(100% - 24px);
+    max-width: 550px;
+    height: auto;
+    min-height: 76px;
+    overflow: hidden;
+    justify-content: space-between;
+    padding: 8px;
+  }
+  .category {
+    height: 56px;
+    min-width: 0;
+    flex: 1 1 0;
+    padding: 5px 2px;
+    font-size: 10px;
+    line-height: 1.15;
+  }
+  .category span {
+    font-size: 15px;
   }
   .products-section {
     padding: 0 12px;
@@ -1241,6 +1275,29 @@ body {
 }
 :root[data-theme="dark"] .product-image {
   background: linear-gradient(145deg, #292b48, #32243a);
+}
+:root[data-theme="dark"] .category.active,
+:root[data-theme="dark"] .category.active span {
+  color: #000000;
+}
+:root[data-theme="dark"] .loan-table th {
+  background: linear-gradient(145deg, #292b48, #32243a);
+  color: #dbd9d9;
+}
+:root[data-theme="dark"] .loan-tab {
+  background: #292b48;
+  color: #f4f6ff;
+  border-color: rgba(190, 183, 255, 0.18);
+}
+:root[data-theme="dark"] .loan-tab:hover {
+  background: #343759;
+  color: #ffffff;
+}
+:root[data-theme="dark"] .loan-tab.active {
+  background: #b0a2ff;
+  color: #151729;
+  border-color: transparent;
+  box-shadow: 0 10px 24px rgba(176, 162, 255, 0.22);
 }
 
 @media (max-width: 560px) {

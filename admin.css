@@ -507,6 +507,81 @@ td {
   background: #ffe7ef;
   box-shadow: 0 10px 22px rgba(182, 74, 114, 0.12);
 }
+:root {
+  --admin-text-primary: #18203a;
+  --admin-text-secondary: #62687a;
+}
+:root[data-theme="dark"] {
+  --admin-text-primary: #f4f6ff;
+  --admin-text-secondary: #c8cde2;
+}
+
+.admin-header h1,
+.panel-heading h2,
+.modal h2,
+.admin-login-card h1,
+.stats article strong,
+.product-cell,
+.product-cell strong,
+.loan-admin-table td,
+.loan-admin-table th {
+  color: var(--admin-text-primary);
+}
+.admin-header small,
+.panel-heading small,
+.stats article small,
+.stats article em,
+th,
+td,
+.sidebar nav a,
+.sidebar-bottom a,
+.modal label,
+.modal > small,
+.admin-login-kicker,
+.admin-login-form label,
+.admin-login-card p,
+.loan-admin-controls label,
+.back-to-store,
+.delete-button,
+.loan-edit-button {
+  color: var(--admin-text-secondary);
+}
+
+:root[data-theme="dark"] .sidebar nav a,
+:root[data-theme="dark"] .sidebar-bottom a,
+:root[data-theme="dark"] .admin-header small,
+:root[data-theme="dark"] .panel-heading small,
+:root[data-theme="dark"] th,
+:root[data-theme="dark"] td,
+:root[data-theme="dark"] .modal label,
+:root[data-theme="dark"] .admin-login-form label,
+:root[data-theme="dark"] .stats article small,
+:root[data-theme="dark"] .back-to-store,
+:root[data-theme="dark"] .delete-button,
+:root[data-theme="dark"] .loan-edit-button {
+  color: var(--admin-text-secondary);
+}
+
+.table-wrap,
+.loan-table-wrap {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(91, 70, 189, 0.38) transparent;
+}
+.table-wrap::-webkit-scrollbar,
+.loan-table-wrap::-webkit-scrollbar {
+  height: 5px;
+  width: 5px;
+}
+.table-wrap::-webkit-scrollbar-thumb,
+.loan-table-wrap::-webkit-scrollbar-thumb {
+  background: rgba(91, 70, 189, 0.38);
+  border-radius: 999px;
+}
+:root[data-theme="dark"] .table-wrap::-webkit-scrollbar-thumb,
+:root[data-theme="dark"] .loan-table-wrap::-webkit-scrollbar-thumb {
+  background: rgba(176, 162, 255, 0.48);
+}
 @keyframes admin-enter {
   from {
     opacity: 0;
@@ -652,28 +727,20 @@ td {
     max-width: 100%;
   }
   .sidebar nav a .nav-label {
-    display: none;
+    display: inline;
   }
   .sidebar nav a {
-    font-size: 0;
+    width: auto;
+    font-size: 12px;
+  }
+  .sidebar nav {
+    gap: 4px;
   }
   .sidebar-bottom {
     display: flex;
-    margin-left: 8px;
   }
   .sidebar-bottom a {
-    display: none;
-  }
-  #adminLogout {
-    width: 40px;
-    height: 40px;
-    min-height: 40px;
-    padding: 0;
-    font-size: 0;
-  }
-  #adminLogout::before {
-    content: "↗";
-    font-size: 18px;
+    display: inline;
   }
 }
 
@@ -685,6 +752,21 @@ td {
     width: 100%;
     max-width: 420px;
     padding: 20px;
+  }
+  .sidebar nav a {
+    width: 36px;
+  }
+  .sidebar nav a .nav-label {
+    display: none;
+  }
+  #adminLogout {
+    width: 40px;
+    min-width: 40px;
+    font-size: 0;
+  }
+  #adminLogout::before {
+    content: "↗";
+    font-size: 18px;
   }
 }
 :root[data-theme="dark"] body.admin-body,
@@ -727,4 +809,35 @@ td {
   background: rgba(23, 24, 39, 0.92);
   color: var(--ink);
   border-color: var(--line);
+}
+:root[data-theme="dark"] .admin-header small,
+:root[data-theme="dark"] .panel-heading small,
+:root[data-theme="dark"] .admin-login-kicker,
+:root[data-theme="dark"] .admin-login-form label,
+:root[data-theme="dark"] .modal > small,
+:root[data-theme="dark"] .close-modal,
+:root[data-theme="dark"] .sidebar-bottom a,
+:root[data-theme="dark"] .back-to-store,
+:root[data-theme="dark"] .delete-button,
+:root[data-theme="dark"] .loan-edit-button,
+:root[data-theme="dark"] .stats article small,
+:root[data-theme="dark"] .stats article em {
+  color: #cfd4ea;
+}
+:root[data-theme="dark"] .back-to-store,
+:root[data-theme="dark"] .delete-button,
+:root[data-theme="dark"] .loan-edit-button,
+:root[data-theme="dark"] #adminLogout {
+  background: var(--surface-solid);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .sidebar nav a {
+  color: #cfd4ea;
+}
+:root[data-theme="dark"] .sidebar nav .side-active {
+  color: #ffffff;
+}
+:root[data-theme="dark"] .status {
+  background: #263b35;
+  color: #a8d8b6;
 }
