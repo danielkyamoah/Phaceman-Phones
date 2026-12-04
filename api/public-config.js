@@ -1,5 +1,6 @@
 export default function handler(request, response) {
     const { SUPABASE_URL, SUPABASE_ANON_KEY } = process.env;
+    response.setHeader('Cache-Control', 'no-store');
 
     if (request.method !== 'GET') {
         response.setHeader('Allow', 'GET');

@@ -18,97 +18,70 @@
         <h1>Admin login</h1>
         <p>Sign in with your authorized administrator email.</p>
       </div>
-      <form id="adminLoginForm" class="admin-login-form">
+      <form id="adminLoginForm" class="admin-login-form" method="post">
         <label for="adminEmail">Email</label>
-        <input
-          id="adminEmail"
-          name="email"
-          type="email"
-          autocomplete="email"
-          required
-        />
+        <input id="adminEmail" name="email" type="email" autocomplete="email" required />
         <label for="adminPassword">Password</label>
-        <input
-          id="adminPassword"
-          name="password"
-          type="password"
-          autocomplete="current-password"
-          required
-        />
+        <input id="adminPassword" name="password" type="password" autocomplete="current-password" required />
         <p id="adminLoginError" class="admin-login-error" role="alert"></p>
-        <button class="button primary" type="submit">Sign in</button>
+        <button class="button primary" type="submit" disabled>Sign in</button>
       </form>
     </main>
+
     <script type="module">
-      const { createClient } =
-        await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
-
+      const form = document.getElementById("adminLoginForm");
+      const button = form.querySelector("button");
       const error = document.getElementById("adminLoginError");
-      const configResponse = await fetch("/api/public-config", {
-        cache: "no-store",
-      });
 
-      if (!configResponse.ok) {
-        const data = await configResponse.json().catch(() => ({}));
-        error.textContent = data.error || "Supabase is not configured.";
-      } else {
-        const config = await configResponse.json();
-        const supabase = createClient(
-          config.supabaseUrl,
-          config.supabaseAnonKey,
-        );
+      try {
+        const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
 
-        fetch("/api/auth")
-          .then((response) => {
-            if (response.ok) window.location.replace("/admin.html");
-          })
-          .catch(() => {});
+        const configResponse = await fetch("/api/public-config", { cache: "no-store" });
+        const config = await configResponse.json().catch(() => ({}));
 
-        document
-          .getElementById("adminLoginForm")
-          .addEventListener("submit", async (event) => {
-            event.preventDefault();
-            error.textContent = "";
+        if (!configResponse.ok || !config.supabaseUrl) {
+          throw new Error(config.error || `Config failed (status ${configResponse.status}).`);
+        }
 
-            const email = document.getElementById("adminEmail").value.trim();
-            const password = document.getElementById("adminPassword").value;
+        const supabase = createClient(config.supabaseUrl, config.supabaseAnonKey);
 
-            try {
-              const { data, error: loginError } =
-                await supabase.auth.signInWithPassword({
-                  email,
-                  password,
-                });
+        const session = await fetch("/api/auth", { cache: "no-store" });
+        if (session.ok) window.location.replace("/admin.html");
 
-              if (loginError) {
-                error.textContent = loginError.message;
-                return;
-              }
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          error.textContent = "";
+          button.disabled = true;
 
-              const accessToken = data.session?.access_token;
-              if (!accessToken) {
-                error.textContent = "No login session was created.";
-                return;
-              }
+          try {
+            const { data, error: loginError } = await supabase.auth.signInWithPassword({
+              email: document.getElementById("adminEmail").value.trim(),
+              password: document.getElementById("adminPassword").value,
+            });
+            if (loginError) throw new Error(loginError.message);
 
-              const response = await fetch("/api/auth", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ accessToken }),
-              });
-              const verification = await response.json();
+            const response = await fetch("/api/auth", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ accessToken: data.session.access_token }),
+            });
+            const result = await response.json().catch(() => ({}));
 
-              if (!response.ok) {
-                await supabase.auth.signOut();
-                error.textContent = verification.error || "Login failed.";
-                return;
-              }
-
-              window.location.replace("/admin.html");
-            } catch (_) {
-              error.textContent = "Unable to connect. Please try again.";
+            if (!response.ok) {
+              await supabase.auth.signOut();
+              throw new Error(result.error || `Login failed (status ${response.status}).`);
             }
-          });
+
+            window.location.replace("/admin.html");
+          } catch (err) {
+            error.textContent = err.message;
+            button.disabled = false;
+          }
+        });
+
+        button.disabled = false;
+      } catch (err) {
+        error.textContent = err.message;
       }
     </script>
   </body>
