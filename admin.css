@@ -695,7 +695,9 @@ td,
     height: 2px;
     border-radius: 999px;
     background: var(--ink);
-    transition: transform 0.2s ease, opacity 0.2s ease;
+    transition:
+      transform 0.2s ease,
+      opacity 0.2s ease;
   }
   .sidebar.menu-open .admin-menu-toggle span:nth-child(1) {
     transform: translateY(7px) rotate(45deg);
