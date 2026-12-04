@@ -35,10 +35,24 @@ body.admin-body {
     border-color 0.22s ease,
     background 0.22s ease;
 }
-.sidebar nav a span {
+.sidebar nav a > span:first-child {
   width: 24px;
-  text-align: center;
-  font-size: 18px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 24px;
+}
+.sidebar nav a svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nav-label {
+  white-space: nowrap;
 }
 .sidebar nav .side-active {
   background: linear-gradient(135deg, #6651c5, #b461b8);
@@ -467,6 +481,27 @@ td {
   text-align: left;
   cursor: pointer;
 }
+#adminLogout {
+  min-height: 40px;
+  width: 100%;
+  border: 1px solid rgba(182, 74, 114, 0.15);
+  border-radius: 12px;
+  padding: 0 12px;
+  background: #fff1f6;
+  color: #b64a72;
+  font: 800 13px "DM Sans";
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform 0.22s ease,
+    background 0.22s ease,
+    box-shadow 0.22s ease;
+}
+#adminLogout:hover {
+  transform: translateY(-2px);
+  background: #ffe7ef;
+  box-shadow: 0 10px 22px rgba(182, 74, 114, 0.12);
+}
 @keyframes admin-enter {
   from {
     opacity: 0;
@@ -610,6 +645,30 @@ td {
   .loan-table-wrap {
     width: 100%;
     max-width: 100%;
+  }
+  .sidebar nav a .nav-label {
+    display: none;
+  }
+  .sidebar nav a {
+    font-size: 0;
+  }
+  .sidebar-bottom {
+    display: flex;
+    margin-left: 8px;
+  }
+  .sidebar-bottom a {
+    display: none;
+  }
+  #adminLogout {
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+    font-size: 0;
+  }
+  #adminLogout::before {
+    content: "↗";
+    font-size: 18px;
   }
 }
 
