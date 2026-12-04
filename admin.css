@@ -399,6 +399,11 @@ td {
     border-color 0.22s ease,
     background 0.22s ease;
 }
+.admin-login-topbar {
+  display: flex;
+  justify-content: flex-end;
+  height: 40px;
+}
 .admin-login-body {
   min-height: 100vh;
   display: grid;
@@ -681,4 +686,45 @@ td {
     max-width: 420px;
     padding: 20px;
   }
+}
+:root[data-theme="dark"] body.admin-body,
+:root[data-theme="dark"] .admin-login-body {
+  background: linear-gradient(
+    135deg,
+    var(--page-start),
+    var(--page-middle) 48%,
+    var(--page-end)
+  );
+}
+:root[data-theme="dark"] .sidebar,
+:root[data-theme="dark"] .admin-panel,
+:root[data-theme="dark"] .stats article,
+:root[data-theme="dark"] .modal,
+:root[data-theme="dark"] .admin-login-card {
+  background: var(--surface);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .stats article,
+:root[data-theme="dark"] .sidebar nav a,
+:root[data-theme="dark"] .modal label,
+:root[data-theme="dark"] .loan-admin-controls label,
+:root[data-theme="dark"] th,
+:root[data-theme="dark"] td,
+:root[data-theme="dark"] .admin-login-card p {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .stats article strong,
+:root[data-theme="dark"] .panel-heading h2,
+:root[data-theme="dark"] .admin-header h1,
+:root[data-theme="dark"] .modal h2,
+:root[data-theme="dark"] .admin-login-card h1 {
+  color: var(--ink);
+}
+:root[data-theme="dark"] .modal input,
+:root[data-theme="dark"] .modal select,
+:root[data-theme="dark"] .loan-admin-controls select,
+:root[data-theme="dark"] .admin-login-form input {
+  background: rgba(23, 24, 39, 0.92);
+  color: var(--ink);
+  border-color: var(--line);
 }

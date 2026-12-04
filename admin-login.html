@@ -9,6 +9,56 @@
   </head>
   <body class="admin-login-body">
     <main class="admin-login-card glass">
+      <div class="admin-login-topbar">
+        <div class="theme-picker">
+          <button
+            class="theme-toggler icon-button"
+            type="button"
+            data-theme-toggler
+            aria-label="Choose theme"
+            aria-haspopup="menu"
+            aria-expanded="false"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"
+              />
+            </svg>
+          </button>
+          <div
+            class="theme-menu"
+            data-theme-menu
+            role="menu"
+            aria-label="Theme options"
+          >
+            <button
+              type="button"
+              data-theme-option="light"
+              role="menuitemradio"
+              aria-checked="false"
+            >
+              <span>☀</span>Light
+            </button>
+            <button
+              type="button"
+              data-theme-option="dark"
+              role="menuitemradio"
+              aria-checked="false"
+            >
+              <span>☾</span>Dark
+            </button>
+            <button
+              type="button"
+              data-theme-option="system"
+              role="menuitemradio"
+              aria-checked="false"
+            >
+              <span>◉</span>System
+            </button>
+          </div>
+        </div>
+      </div>
       <div class="brand admin-login-brand">
         <span class="brand-mark">P</span>
         <span><strong>PHACEMAN</strong><small>iCarePro</small></span>
@@ -20,30 +70,51 @@
       </div>
       <form id="adminLoginForm" class="admin-login-form" method="post">
         <label for="adminEmail">Email</label>
-        <input id="adminEmail" name="email" type="email" autocomplete="email" required />
+        <input
+          id="adminEmail"
+          name="email"
+          type="email"
+          autocomplete="email"
+          required
+        />
         <label for="adminPassword">Password</label>
-        <input id="adminPassword" name="password" type="password" autocomplete="current-password" required />
+        <input
+          id="adminPassword"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+        />
         <p id="adminLoginError" class="admin-login-error" role="alert"></p>
         <button class="button primary" type="submit" disabled>Sign in</button>
       </form>
     </main>
 
+    <script src="theme.js"></script>
     <script type="module">
       const form = document.getElementById("adminLoginForm");
       const button = form.querySelector("button");
       const error = document.getElementById("adminLoginError");
 
       try {
-        const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+        const { createClient } =
+          await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
 
-        const configResponse = await fetch("/api/public-config", { cache: "no-store" });
+        const configResponse = await fetch("/api/public-config", {
+          cache: "no-store",
+        });
         const config = await configResponse.json().catch(() => ({}));
 
         if (!configResponse.ok || !config.supabaseUrl) {
-          throw new Error(config.error || `Config failed (status ${configResponse.status}).`);
+          throw new Error(
+            config.error || `Config failed (status ${configResponse.status}).`,
+          );
         }
 
-        const supabase = createClient(config.supabaseUrl, config.supabaseAnonKey);
+        const supabase = createClient(
+          config.supabaseUrl,
+          config.supabaseAnonKey,
+        );
 
         const session = await fetch("/api/auth", { cache: "no-store" });
         if (session.ok) window.location.replace("/admin.html");
@@ -54,10 +125,11 @@
           button.disabled = true;
 
           try {
-            const { data, error: loginError } = await supabase.auth.signInWithPassword({
-              email: document.getElementById("adminEmail").value.trim(),
-              password: document.getElementById("adminPassword").value,
-            });
+            const { data, error: loginError } =
+              await supabase.auth.signInWithPassword({
+                email: document.getElementById("adminEmail").value.trim(),
+                password: document.getElementById("adminPassword").value,
+              });
             if (loginError) throw new Error(loginError.message);
 
             const response = await fetch("/api/auth", {
@@ -69,7 +141,9 @@
 
             if (!response.ok) {
               await supabase.auth.signOut();
-              throw new Error(result.error || `Login failed (status ${response.status}).`);
+              throw new Error(
+                result.error || `Login failed (status ${response.status}).`,
+              );
             }
 
             window.location.replace("/admin.html");

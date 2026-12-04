@@ -249,12 +249,66 @@
           </div>
         </div>
       </div>
-      <p class="copyright">
-        <a class="copyright-text" href="admin-login.html"
-          >© 2026 PHACEMAN iCarePro</a
-        >
-      </p>
+      <div class="footer-bottom">
+        <p class="copyright">
+          <a class="copyright-text" href="admin-login.html"
+            >© 2026 PHACEMAN iCarePro</a
+          >
+        </p>
+        <div class="footer-theme">
+          <span>Appearance</span>
+          <div class="theme-picker">
+            <button
+              class="theme-toggler footer-theme-button"
+              type="button"
+              data-theme-toggler
+              aria-label="Choose theme"
+              aria-haspopup="menu"
+              aria-expanded="false"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"
+                />
+              </svg>
+            </button>
+            <div
+              class="theme-menu"
+              data-theme-menu
+              role="menu"
+              aria-label="Theme options"
+            >
+              <button
+                type="button"
+                data-theme-option="light"
+                role="menuitemradio"
+                aria-checked="false"
+              >
+                <span>☀</span>Light
+              </button>
+              <button
+                type="button"
+                data-theme-option="dark"
+                role="menuitemradio"
+                aria-checked="false"
+              >
+                <span>☾</span>Dark
+              </button>
+              <button
+                type="button"
+                data-theme-option="system"
+                role="menuitemradio"
+                aria-checked="false"
+              >
+                <span>◉</span>System
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </footer>
+    <script src="theme.js"></script>
     <script src="loan-data.js"></script>
     <script src="app.js"></script>
   </body>
