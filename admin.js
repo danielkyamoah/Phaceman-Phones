@@ -145,3 +145,30 @@ document.getElementById('adminLogout')?.addEventListener('click', async () => {
   await fetch('/api/auth', { method: 'DELETE' });
   window.location.replace('/admin-login.html');
 });
+
+const adminSidebar = document.querySelector('.sidebar');
+const adminMenuToggle = document.querySelector('.admin-menu-toggle');
+
+function closeAdminMenu() {
+  adminSidebar?.classList.remove('menu-open');
+  adminMenuToggle?.setAttribute('aria-expanded', 'false');
+  adminMenuToggle?.setAttribute('aria-label', 'Open navigation menu');
+}
+
+adminMenuToggle?.addEventListener('click', () => {
+  const open = adminSidebar.classList.toggle('menu-open');
+  adminMenuToggle.setAttribute('aria-expanded', String(open));
+  adminMenuToggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+});
+
+adminSidebar?.querySelectorAll('nav a').forEach((link) => {
+  link.addEventListener('click', closeAdminMenu);
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closeAdminMenu();
+});
+
+window.addEventListener('resize', () => {
+  if (window.innerWidth > 760) closeAdminMenu();
+});

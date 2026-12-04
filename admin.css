@@ -661,7 +661,7 @@ td,
   .sidebar {
     position: sticky;
     top: 8px;
-    z-index: 10;
+    z-index: 50;
     height: 68px;
     width: calc(100% - 24px);
     margin: 12px;
@@ -669,62 +669,98 @@ td,
     flex-direction: row;
     align-items: center;
   }
+  .sidebar .brand {
+    display: flex;
+    align-items: center;
+  }
   .sidebar .brand > span:last-child {
-    display: none;
+    display: flex;
+  }
+  .admin-menu-toggle {
+    width: 44px;
+    height: 44px;
+    margin-left: auto;
+    border: 0;
+    border-radius: 12px;
+    background: rgba(101, 81, 197, 0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+  }
+  .admin-menu-toggle span {
+    width: 20px;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--ink);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .sidebar.menu-open .admin-menu-toggle span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .sidebar.menu-open .admin-menu-toggle span:nth-child(2) {
+    opacity: 0;
+  }
+  .sidebar.menu-open .admin-menu-toggle span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
   }
   .sidebar nav {
-    flex: 1;
-    margin: 0;
-    flex-direction: row;
-    justify-content: flex-end;
-  }
-  .sidebar nav a > span:first-child,
-  .sidebar nav a svg {
     display: none;
+    position: absolute;
+    top: 76px;
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 18px 40px rgba(64, 52, 117, 0.16);
+    flex-direction: column;
+    gap: 4px;
+  }
+  .sidebar.menu-open nav {
+    display: flex;
   }
   .sidebar nav a,
   .sidebar nav a:not(.side-active) {
     display: flex;
-    width: auto;
-    min-width: 0;
-    height: 40px;
-    padding: 0 8px;
-    flex: 1 1 auto;
-    justify-content: center;
-    font-size: 11px;
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    justify-content: flex-start;
+    font-size: 14px;
+  }
+  .sidebar nav a > span:first-child,
+  .sidebar nav a svg {
+    display: grid;
   }
   .sidebar nav a .nav-label,
   .sidebar nav a span + * {
     display: inline;
   }
-  .sidebar nav {
-    gap: 2px;
-    justify-content: space-between;
+  .sidebar-bottom {
+    display: none;
+  }
+  .sidebar.menu-open .sidebar-bottom {
+    display: flex;
   }
   .sidebar-bottom {
-    display: flex;
+    position: absolute;
+    top: 340px;
+    left: 10px;
+    right: 10px;
+    z-index: 51;
   }
   .sidebar-bottom a {
     display: none;
   }
-  .sidebar-bottom {
-    position: fixed;
-    right: 16px;
-    bottom: 16px;
-    z-index: 40;
-  }
   #adminLogout {
-    width: auto;
-    min-width: 88px;
-    height: 44px;
+    width: 100%;
     min-height: 44px;
-    border-radius: 999px;
-    padding: 0 16px;
-    font-size: 13px;
-    box-shadow: 0 10px 24px rgba(182, 74, 114, 0.22);
-  }
-  #adminLogout::before {
-    content: none;
+    border-radius: 12px;
   }
 }
 @media (max-width: 520px) {
@@ -736,19 +772,8 @@ td,
     max-width: 420px;
     padding: 20px;
   }
-  .sidebar nav a,
-  .sidebar nav a:not(.side-active) {
-    width: auto;
-    min-width: 0;
-    padding: 0 4px;
-    font-size: 10px;
-  }
-  .sidebar nav a .nav-label,
-  .sidebar nav a span + * {
-    display: inline;
-  }
   .sidebar nav {
-    gap: 2px;
+    gap: 4px;
   }
 }
 :root[data-theme="dark"] body.admin-body,
