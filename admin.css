@@ -678,72 +678,55 @@ td,
     flex-direction: row;
     justify-content: flex-end;
   }
+  .sidebar nav a > span:first-child,
+  .sidebar nav a svg {
+    display: none;
+  }
   .sidebar nav a,
   .sidebar nav a:not(.side-active) {
     display: flex;
-    width: 40px;
+    width: auto;
+    min-width: 0;
     height: 40px;
-    font-size: 0;
+    padding: 0 8px;
+    flex: 1 1 auto;
+    justify-content: center;
+    font-size: 11px;
   }
-  .sidebar nav a span {
-    font-size: 17px;
-  }
-  .admin-main {
-    max-width: none;
-    width: 100%;
-    padding: 12px;
-  }
-  .admin-header {
-    height: auto;
-    min-height: 74px;
-    gap: 10px;
-  }
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .stats article {
-    height: 96px;
-  }
-  .panel-heading {
-    gap: 12px;
-  }
-  .panel-heading h2 {
-    font-size: 20px;
-  }
-  .panel-heading .button {
-    padding-inline: 12px;
-    white-space: nowrap;
-  }
-  .loan-admin-controls {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .loan-admin-controls select {
-    width: 100%;
-  }
-  .table-wrap,
-  .loan-table-wrap {
-    width: 100%;
-    max-width: 100%;
-  }
-  .sidebar nav a .nav-label {
+  .sidebar nav a .nav-label,
+  .sidebar nav a span + * {
     display: inline;
   }
-  .sidebar nav a {
-    width: auto;
-    font-size: 12px;
-  }
   .sidebar nav {
-    gap: 4px;
+    gap: 2px;
+    justify-content: space-between;
   }
   .sidebar-bottom {
     display: flex;
   }
   .sidebar-bottom a {
-    display: inline;
+    display: none;
+  }
+  .sidebar-bottom {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 40;
+  }
+  #adminLogout {
+    width: auto;
+    min-width: 88px;
+    height: 44px;
+    min-height: 44px;
+    border-radius: 999px;
+    padding: 0 16px;
+    font-size: 13px;
+    box-shadow: 0 10px 24px rgba(182, 74, 114, 0.22);
+  }
+  #adminLogout::before {
+    content: none;
   }
 }
-
 @media (max-width: 520px) {
   .admin-login-body {
     padding: 12px;
@@ -753,20 +736,19 @@ td,
     max-width: 420px;
     padding: 20px;
   }
-  .sidebar nav a {
-    width: 36px;
+  .sidebar nav a,
+  .sidebar nav a:not(.side-active) {
+    width: auto;
+    min-width: 0;
+    padding: 0 4px;
+    font-size: 10px;
   }
-  .sidebar nav a .nav-label {
-    display: none;
+  .sidebar nav a .nav-label,
+  .sidebar nav a span + * {
+    display: inline;
   }
-  #adminLogout {
-    width: 40px;
-    min-width: 40px;
-    font-size: 0;
-  }
-  #adminLogout::before {
-    content: "↗";
-    font-size: 18px;
+  .sidebar nav {
+    gap: 2px;
   }
 }
 :root[data-theme="dark"] body.admin-body,
