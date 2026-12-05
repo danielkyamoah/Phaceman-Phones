@@ -6,6 +6,7 @@ const defaults = [
 ];
 let products = JSON.parse(localStorage.getItem('phacemanProducts') || 'null') || defaults;
 let orders = JSON.parse(localStorage.getItem('phacemanOrders') || '[]');
+let loadingOrders = false;
 const rows = document.getElementById('productRows');
 
 function save() { localStorage.setItem('phacemanProducts', JSON.stringify(products)); render(); }
@@ -19,6 +20,42 @@ function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, character => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[character]);
+}
+
+function normalizeSupabaseOrder(order) {
+  return {
+    id: order.id,
+    name: order.product_name,
+    category: order.category,
+    price: order.price,
+    status: order.status || 'New',
+    date: order.created_at,
+    customer: {
+      name: order.customer_name,
+      phone: order.customer_phone,
+      location: order.customer_location
+    }
+  };
+}
+
+async function loadOnlineOrders() {
+  if (loadingOrders) return;
+  loadingOrders = true;
+
+  try {
+    const response = await fetch('/api/orders', { cache: 'no-store' });
+    if (!response.ok) return;
+
+    const result = await response.json();
+    const onlineOrders = (result.orders || []).map(normalizeSupabaseOrder);
+    orders = onlineOrders;
+    localStorage.setItem('phacemanOrders', JSON.stringify(orders));
+    renderOrders();
+  } catch (error) {
+    console.error('Unable to load online orders:', error);
+  } finally {
+    loadingOrders = false;
+  }
 }
 
 function renderOrders() {
@@ -46,6 +83,8 @@ window.addEventListener('storage', (event) => {
   if (event.key === 'phacemanOrders') { orders = JSON.parse(event.newValue || '[]'); renderOrders(); }
 });
 render();
+loadOnlineOrders();
+setInterval(loadOnlineOrders, 10000);
 
 const modal = document.getElementById('modal');
 document.getElementById('openModal').onclick = () => modal.classList.add('open');
@@ -53,7 +92,23 @@ document.getElementById('closeModal').onclick = () => modal.classList.remove('op
 modal.onclick = e => { if (e.target === modal) modal.classList.remove('open') };
 document.getElementById('productForm').onsubmit = e => { e.preventDefault(); const data = new FormData(e.target); products.unshift({ name: data.get('name'), category: data.get('category'), price: data.get('price'), image: data.get('image') || 'assets/flyer.png' }); save(); e.target.reset(); modal.classList.remove('open'); };
 
-document.getElementById('clearOrders').onclick = () => { if (confirm('Clear all orders?')) { orders = []; localStorage.setItem('phacemanOrders', '[]'); renderOrders(); } };
+document.getElementById('clearOrders').onclick = async () => {
+  if (!confirm('Clear all orders?')) return;
+
+  let clearedOnline = false;
+  try {
+    const response = await fetch('/api/orders', { method: 'DELETE' });
+    clearedOnline = response.ok;
+  } catch (error) {
+    console.error('Unable to clear online orders:', error);
+  }
+
+  orders = [];
+  localStorage.setItem('phacemanOrders', '[]');
+  renderOrders();
+
+  if (!clearedOnline) alert('Orders were cleared locally, but the online database could not be cleared.');
+};
 
 setInterval(() => {
   const storedProducts = JSON.parse(localStorage.getItem('phacemanProducts') || 'null') || defaults;

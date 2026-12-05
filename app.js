@@ -41,10 +41,11 @@ document.getElementById('orderModal')?.addEventListener('click', (event) => {
   if (event.target === event.currentTarget) closeOrderModal();
 });
 
-document.getElementById('orderForm')?.addEventListener('submit', (event) => {
+document.getElementById('orderForm')?.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!pendingOrderProduct) return;
 
+  const submitButton = event.currentTarget.querySelector('[type="submit"]');
   const data = new FormData(event.currentTarget);
   const customer = {
     name: data.get('customerName').trim(),
@@ -52,8 +53,7 @@ document.getElementById('orderForm')?.addEventListener('submit', (event) => {
     location: data.get('customerLocation').trim()
   };
 
-  const orders = JSON.parse(localStorage.getItem('phacemanOrders') || '[]');
-  orders.unshift({
+  const order = {
     id: Date.now(),
     name: pendingOrderProduct.name,
     category: pendingOrderProduct.category,
@@ -61,14 +61,50 @@ document.getElementById('orderForm')?.addEventListener('submit', (event) => {
     status: 'New',
     date: new Date().toISOString(),
     customer
-  });
+  };
+
+  submitButton.disabled = true;
+  submitButton.textContent = 'Saving order...';
+
+  let savedOnline = false;
+  try {
+    const response = await fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        productName: pendingOrderProduct.name,
+        category: pendingOrderProduct.category,
+        price: pendingOrderProduct.price,
+        customerName: customer.name,
+        customerPhone: customer.phone,
+        customerLocation: customer.location
+      })
+    });
+
+    if (!response.ok) {
+      const result = await response.json().catch(() => ({}));
+      throw new Error(result.error || 'Could not save the order online.');
+    }
+    savedOnline = true;
+  } catch (error) {
+    console.error(error);
+  }
+
+  const orders = JSON.parse(localStorage.getItem('phacemanOrders') || '[]');
+  orders.unshift(order);
   localStorage.setItem('phacemanOrders', JSON.stringify(orders));
   window.dispatchEvent(new StorageEvent('storage', { key: 'phacemanOrders', newValue: JSON.stringify(orders) }));
 
   const message = encodeURIComponent(`Hello PHACEMAN iCarePro, I would like to order ${pendingOrderProduct.name} (${pendingOrderProduct.price}).\n\nCustomer: ${customer.name}\nPhone: ${customer.phone}\nLocation: ${customer.location}`);
   closeOrderModal();
   event.currentTarget.reset();
+  submitButton.disabled = false;
+  submitButton.textContent = 'Place order on WhatsApp';
   window.open(`https://wa.me/233572797710?text=${message}`, '_blank', 'noopener');
+
+  if (!savedOnline) {
+    alert('The order was saved on this device, but could not be sent to the website database. Please keep the WhatsApp chat open.');
+  }
 });
 
 document.querySelectorAll('.category').forEach(button => button.addEventListener('click', () => {
