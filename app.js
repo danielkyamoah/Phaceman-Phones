@@ -17,18 +17,59 @@ function render(items) {
 }
 render(products);
 
+let pendingOrderProduct = null;
+
 window.placeOrder = (identifier) => {
-  const product = typeof identifier === 'number'
+  pendingOrderProduct = typeof identifier === 'number'
     ? products[identifier]
     : products.find(item => item.name === identifier);
-  if (!product) return;
+  if (!pendingOrderProduct) return;
+
+  document.getElementById('orderProductSummary').textContent = `${pendingOrderProduct.name} — ${pendingOrderProduct.price}`;
+  document.getElementById('orderModal').classList.add('open');
+  document.getElementById('orderModal').setAttribute('aria-hidden', 'false');
+  document.getElementById('customerName').focus();
+};
+
+const closeOrderModal = () => {
+  document.getElementById('orderModal').classList.remove('open');
+  document.getElementById('orderModal').setAttribute('aria-hidden', 'true');
+};
+
+document.getElementById('closeOrderModal')?.addEventListener('click', closeOrderModal);
+document.getElementById('orderModal')?.addEventListener('click', (event) => {
+  if (event.target === event.currentTarget) closeOrderModal();
+});
+
+document.getElementById('orderForm')?.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (!pendingOrderProduct) return;
+
+  const data = new FormData(event.currentTarget);
+  const customer = {
+    name: data.get('customerName').trim(),
+    phone: data.get('customerPhone').trim(),
+    location: data.get('customerLocation').trim()
+  };
+
   const orders = JSON.parse(localStorage.getItem('phacemanOrders') || '[]');
-  orders.unshift({ id: Date.now(), name: product.name, category: product.category, price: product.price, status: 'New', date: new Date().toISOString() });
+  orders.unshift({
+    id: Date.now(),
+    name: pendingOrderProduct.name,
+    category: pendingOrderProduct.category,
+    price: pendingOrderProduct.price,
+    status: 'New',
+    date: new Date().toISOString(),
+    customer
+  });
   localStorage.setItem('phacemanOrders', JSON.stringify(orders));
   window.dispatchEvent(new StorageEvent('storage', { key: 'phacemanOrders', newValue: JSON.stringify(orders) }));
-  const message = encodeURIComponent(`Hello PHACEMAN iCarePro, I would like to order ${product.name} (${product.price}).`);
+
+  const message = encodeURIComponent(`Hello PHACEMAN iCarePro, I would like to order ${pendingOrderProduct.name} (${pendingOrderProduct.price}).\n\nCustomer: ${customer.name}\nPhone: ${customer.phone}\nLocation: ${customer.location}`);
+  closeOrderModal();
+  event.currentTarget.reset();
   window.open(`https://wa.me/233572797710?text=${message}`, '_blank', 'noopener');
-};
+});
 
 document.querySelectorAll('.category').forEach(button => button.addEventListener('click', () => {
   document.querySelectorAll('.category').forEach(b => b.classList.remove('active'));

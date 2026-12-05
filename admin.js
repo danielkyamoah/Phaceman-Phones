@@ -15,12 +15,30 @@ function render() {
   rows.innerHTML = products.map((p, i) => `<tr><td><div class="product-cell"><img class="product-thumb" src="${p.image || 'assets/flyer.png'}" alt=""><span>${p.name}</span></div></td><td>${p.category}</td><td><strong>${p.price}</strong></td><td><span class="status">Active</span></td><td><button class="delete-button" aria-label="Delete ${p.name}" onclick="removeProduct(${i})">×</button></td></tr>`).join('');
   renderOrders();
 }
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character]);
+}
+
 function renderOrders() {
   const orderRows = document.getElementById('orderRows');
   document.getElementById('orderCount').textContent = orders.length;
   const revenue = orders.reduce((total, order) => total + parsePrice(order.price), 0);
   document.getElementById('revenueCount').textContent = `GH₵ ${revenue.toLocaleString()}`;
-  orderRows.innerHTML = orders.map(order => `<tr><td><strong>${order.name}</strong></td><td>${order.category}</td><td>${order.price}</td><td><span class="status">${order.status || 'New'}</span></td><td>${new Date(order.date).toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="5">No orders yet.</td></tr>';
+  orderRows.innerHTML = orders.map(order => {
+    const customer = order.customer || {};
+    const customerName = escapeHtml(customer.name || 'Not provided');
+    const customerContact = [customer.phone, customer.location].filter(Boolean).map(escapeHtml).join('<br>') || 'Not provided';
+    return `<tr>
+      <td><strong>${customerName}</strong><br><small>${customerContact}</small></td>
+      <td><strong>${escapeHtml(order.name)}</strong></td>
+      <td>${escapeHtml(order.category)}</td>
+      <td>${escapeHtml(order.price)}</td>
+      <td><span class="status">${escapeHtml(order.status || 'New')}</span></td>
+      <td>${escapeHtml(new Date(order.date).toLocaleString())}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6">No orders yet.</td></tr>';
 }
 window.removeProduct = (index) => { if (confirm('Remove this product?')) { products.splice(index, 1); save(); } };
 window.addEventListener('storage', (event) => {

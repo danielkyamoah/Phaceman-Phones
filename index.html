@@ -308,6 +308,51 @@
         </div>
       </div>
     </footer>
+    <div class="order-modal-backdrop" id="orderModal" aria-hidden="true">
+      <form class="order-modal glass" id="orderForm">
+        <button
+          type="button"
+          class="order-modal-close"
+          id="closeOrderModal"
+          aria-label="Close"
+        >
+          ×
+        </button>
+        <small>CUSTOMER DETAILS</small>
+        <h2>Complete your order</h2>
+        <p id="orderProductSummary"></p>
+        <label
+          >Full name<input
+            id="customerName"
+            name="customerName"
+            type="text"
+            autocomplete="name"
+            required
+            placeholder="Enter your full name"
+        /></label>
+        <label
+          >Phone number<input
+            id="customerPhone"
+            name="customerPhone"
+            type="tel"
+            autocomplete="tel"
+            required
+            placeholder="e.g. 055 123 4567"
+        /></label>
+        <label
+          >Location / delivery area<input
+            id="customerLocation"
+            name="customerLocation"
+            type="text"
+            autocomplete="address-level2"
+            required
+            placeholder="e.g. Mallam, Accra"
+        /></label>
+        <button class="button primary order-submit" type="submit">
+          Place order on WhatsApp
+        </button>
+      </form>
+    </div>
     <script src="theme.js"></script>
     <script src="loan-data.js"></script>
     <script src="app.js"></script>
