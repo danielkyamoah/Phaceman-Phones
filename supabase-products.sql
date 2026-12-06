@@ -10,8 +10,13 @@ create table if not exists public.products (
   created_at timestamptz not null default now()
 );
 
+grant usage on schema public to anon, authenticated, service_role;
+grant select on table public.products to anon, authenticated;
+grant all on table public.products to service_role;
+
 alter table public.products enable row level security;
 
+drop policy if exists "Public can read products" on public.products;
 create policy "Public can read products"
   on public.products for select
   to anon, authenticated
@@ -32,3 +37,5 @@ where not exists (select 1 from public.products where name = 'AirPods Pro');
 insert into public.products (name, category, price, image)
 select '20W USB-C Charger', 'Accessories', 'GH₵ 349', 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=700&q=85'
 where not exists (select 1 from public.products where name = '20W USB-C Charger');
+
+notify pgrst, 'reload schema';
