@@ -8,6 +8,23 @@ const defaults = [
 let products = JSON.parse(localStorage.getItem('phacemanProducts') || 'null') || defaults;
 const grid = document.getElementById('productGrid');
 
+async function loadOnlineProducts() {
+  try {
+    const response = await fetch('/api/products', { cache: 'no-store' });
+    if (!response.ok) return;
+    const result = await response.json();
+    if (Array.isArray(result.products) && result.products.length > 0) {
+      products = result.products;
+      localStorage.setItem('phacemanProducts', JSON.stringify(products));
+      render(products);
+    }
+  } catch (error) {
+    console.error('Unable to load products:', error);
+  }
+}
+loadOnlineProducts();
+setInterval(loadOnlineProducts, 10000);
+
 function render(items) {
   grid.innerHTML = items.map((product, index) => `
     <article class="product-card">

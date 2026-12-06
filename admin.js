@@ -5,11 +5,30 @@ const defaults = [
   { name: '20W USB-C Charger', category: 'Accessories', price: 'GH₵ 349', image: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=700&q=85' }
 ];
 let products = JSON.parse(localStorage.getItem('phacemanProducts') || 'null') || defaults;
+async function loadOnlineProducts() {
+  try {
+    const response = await fetch('/api/products', { cache: 'no-store' });
+    if (!response.ok) return;
+    const result = await response.json();
+    if (Array.isArray(result.products) && result.products.length > 0) {
+      products = result.products;
+      localStorage.setItem('phacemanProducts', JSON.stringify(products));
+      render();
+    }
+  } catch (error) {
+    console.error('Unable to load products:', error);
+  }
+}
+loadOnlineProducts();
+setInterval(loadOnlineProducts, 10000);
 let orders = JSON.parse(localStorage.getItem('phacemanOrders') || '[]');
 let loadingOrders = false;
 const rows = document.getElementById('productRows');
 
-function save() { localStorage.setItem('phacemanProducts', JSON.stringify(products)); render(); }
+function save() {
+  localStorage.setItem('phacemanProducts', JSON.stringify(products));
+  render();
+}
 function parsePrice(price) { const amount = Number(String(price).replace(/[^0-9.]/g, '')); return Number.isFinite(amount) ? amount : 0; }
 function render() {
   document.getElementById('productCount').textContent = products.length;
@@ -83,7 +102,25 @@ function renderOrders() {
     </tr>`;
   }).join('') || '<tr><td colspan="6">No orders yet.</td></tr>';
 }
-window.removeProduct = (index) => { if (confirm('Remove this product?')) { products.splice(index, 1); save(); } };
+window.removeProduct = async (index) => {
+  if (!confirm('Remove this product?')) return;
+  const product = products[index];
+  if (product?.id) {
+    try {
+      const response = await fetch(`/api/products?id=${encodeURIComponent(product.id)}`, { method: 'DELETE' });
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        throw new Error(result.error || 'Could not delete product.');
+      }
+    } catch (error) {
+      alert(error.message);
+      return;
+    }
+  }
+  products.splice(index, 1);
+  save();
+  await loadOnlineProducts();
+};
 window.addEventListener('storage', (event) => {
   if (event.key === 'phacemanProducts') { products = JSON.parse(event.newValue || 'null') || defaults; render(); }
   if (event.key === 'phacemanOrders') { orders = JSON.parse(event.newValue || '[]'); renderOrders(); }
@@ -153,29 +190,46 @@ productForm.onsubmit = async (event) => {
     const videoUrl = await uploadFile(data.get('videoFile'), 'video');
     const index = Number(data.get('index'));
 
+    const payload = {
+      name: String(data.get('name')).trim(),
+      category: String(data.get('category')).trim(),
+      price: String(data.get('price')).trim(),
+      condition: String(data.get('condition') || '').trim(),
+      details: String(data.get('details') || '').trim()
+    };
+
     if (index >= 0) {
       const existing = products[index];
-      products[index] = {
-        ...existing,
-        name: data.get('name'),
-        category: data.get('category'),
-        price: data.get('price'),
-        condition: data.get('condition') || '',
-        details: data.get('details')?.trim() || '',
-        image: imageUrl || existing.image,
-        video: videoUrl || existing.video
-      };
+      payload.image = imageUrl || existing.image;
+      payload.video = videoUrl || existing.video;
+
+      if (existing.id) {
+        const response = await fetch(`/api/products?id=${encodeURIComponent(existing.id)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!response.ok) {
+          const result = await response.json().catch(() => ({}));
+          throw new Error(result.error || 'Could not update product.');
+        }
+      } else {
+        products[index] = { ...existing, ...payload };
+      }
     } else {
-      products.unshift({
-        name: data.get('name'),
-        category: data.get('category'),
-        price: data.get('price'),
-        condition: data.get('condition') || '',
-        details: data.get('details')?.trim() || '',
-        image: imageUrl || 'assets/flyer.png',
-        video: videoUrl
+      payload.image = imageUrl || 'assets/flyer.png';
+      payload.video = videoUrl;
+      const response = await fetch('/api/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
       });
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        throw new Error(result.error || 'Could not add product.');
+      }
     }
+    await loadOnlineProducts();
     save();
     event.currentTarget.reset();
     modal.classList.remove('open');
