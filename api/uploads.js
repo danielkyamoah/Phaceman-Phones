@@ -55,7 +55,7 @@ export default async function handler(request, response) {
         }
 
         const fileBuffer = Buffer.from(base64, 'base64');
-        const maxSize = 4 * 1024 * 1024;
+        const maxSize = 20 * 1024 * 1024;
         if (fileBuffer.length > maxSize) {
             return response.status(400).json({ error: isImage ? 'Image must be 20 MB or smaller.' : 'Video must be 20 MB or smaller.' });
         }

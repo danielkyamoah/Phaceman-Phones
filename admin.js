@@ -14,7 +14,7 @@ function parsePrice(price) { const amount = Number(String(price).replace(/[^0-9.
 function render() {
   document.getElementById('productCount').textContent = products.length;
   rows.innerHTML = products.map((p, i) => `<tr>
-    <td><div class="product-cell"><img class="product-thumb" src="${escapeHtml(p.image || 'assets/flyer.png')}" alt=""><span>${escapeHtml(p.name)}</span></div></td>
+    <td><div class="product-cell"><img class="product-thumb" src="${escapeHtml(p.image || 'assets/flyer.png')}" alt=""><span>${escapeHtml(p.name)}</div></td>
     <td>${escapeHtml(p.category)}</td>
     <td><strong>${escapeHtml(p.price)}</strong></td>
     <td><span class="status">Active</span></td>
@@ -107,6 +107,8 @@ window.editProduct = (index) => {
   productForm.elements.index.value = index;
   productForm.elements.name.value = product.name;
   productForm.elements.category.value = product.category;
+  productForm.elements.condition.value = product.condition || '';
+  productForm.elements.details.value = product.details || '';
   productForm.elements.price.value = product.price;
   document.getElementById('productModalKind').textContent = 'EDIT ITEM';
   document.getElementById('productModalTitle').textContent = 'Edit product';
@@ -126,8 +128,8 @@ productForm.onsubmit = async (event) => {
   async function uploadFile(file, kind) {
     if (!file || file.size === 0) return '';
 
-    const maxSize = kind === 'image' ? 4 * 1024 * 1024 : 4 * 1024 * 1024;
-    if (file.size > maxSize) throw new Error(kind === 'image' ? 'Image must be 4 MB or smaller.' : 'Video must be 4 MB or smaller.');
+    const maxSize = kind === 'image' ? 20 * 1024 * 1024 : 20 * 1024 * 1024;
+    if (file.size > maxSize) throw new Error(kind === 'image' ? 'Image must be 20 MB or smaller.' : 'Video must be 20 MB or smaller.');
 
     const base64 = await new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -158,6 +160,8 @@ productForm.onsubmit = async (event) => {
         name: data.get('name'),
         category: data.get('category'),
         price: data.get('price'),
+        condition: data.get('condition') || '',
+        details: data.get('details')?.trim() || '',
         image: imageUrl || existing.image,
         video: videoUrl || existing.video
       };
@@ -166,6 +170,8 @@ productForm.onsubmit = async (event) => {
         name: data.get('name'),
         category: data.get('category'),
         price: data.get('price'),
+        condition: data.get('condition') || '',
+        details: data.get('details')?.trim() || '',
         image: imageUrl || 'assets/flyer.png',
         video: videoUrl
       });

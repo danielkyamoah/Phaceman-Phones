@@ -14,7 +14,7 @@ function render(items) {
       <div class="product-image">${product.video
       ? `<video src="${product.video}" controls playsinline preload="metadata" aria-label="${product.name} video"></video>`
       : `<img src="${product.image}" alt="${product.name}" loading="lazy">`}</div>
-      <div class="product-info"><small>${product.category}</small><h3>${product.name}</h3><div class="price-row"><strong>${product.price}</strong><button class="add-button" aria-label="Order ${product.name}" onclick="placeOrder('${product.name.replace(/'/g, "\\'")}')">+</button></div></div>
+      <div class="product-info"><small>${product.category}</small><h3>${product.name}</h3>${product.category === 'Falaa Deals' ? `<div class="falaa-details"><strong>${product.condition || 'Second-hand'}</strong>${product.details ? `<span>${product.details}</span>` : ''}</div>` : ''}<div class="price-row"><strong>${product.price}</strong><button class="add-button" aria-label="Order ${product.name}" onclick="placeOrder('${product.name.replace(/'/g, "\\'")}')">+</button></div></div>
     </article>`).join('') || '<p class="no-results">No products found.</p>';
 }
 render(products);
