@@ -367,18 +367,22 @@ video {
 .categories {
   max-width: 1132px;
   margin: 0 auto 70px;
-  height: 68px;
-  border-radius: 24px;
+  height: 58px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   display: flex;
   align-items: center;
   justify-content: flex-start;
   gap: 8px;
-  padding: 10px;
+  padding: 6px 0;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
   scroll-snap-type: x proximity;
-  -webkit-overflow-scrolling: touch;
 }
 .categories::-webkit-scrollbar {
   display: none;
@@ -388,10 +392,10 @@ video {
   flex: 0 0 118px;
   height: 46px;
   padding: 0 18px;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.68);
-  color: var(--muted);
+  background: transparent;
+  color: #5f6172;
   font: 700 14px "DM Sans";
   display: flex;
   align-items: center;
@@ -401,30 +405,33 @@ video {
   scroll-snap-align: start;
   transition: 0.25s ease;
 }
+.category:hover {
+  background: rgba(101, 80, 197, 0.08);
+  color: var(--ink);
+}
 .category span {
-  font-size: 16px;
+  font-size: 15px;
+  color: inherit;
 }
 .category.active {
-  border-color: transparent;
+  border: 0;
   background: var(--ink);
   color: white;
-  box-shadow: 0 10px 24px rgba(24, 32, 58, 0.16);
+  box-shadow: 0 8px 18px rgba(24, 32, 58, 0.14);
 }
 .category.falaa-deals-tab {
   min-width: 150px;
+  flex-basis: 150px;
   border: 0;
   color: #fff;
   background: linear-gradient(135deg, #ff9a3c, #f04c86 55%, #7252cc);
   box-shadow: 0 10px 24px rgba(240, 76, 134, 0.38);
   animation: falaa-glow 1.8s ease-in-out infinite;
 }
-.category.falaa-deals-tab span,
-.category.falaa-deals-tab.active {
+.category.falaa-deals-tab:hover,
+.category.falaa-deals-tab.active,
+.category.falaa-deals-tab span {
   color: #fff;
-}
-.category.falaa-deals-tab.active {
-  background: linear-gradient(135deg, #ff9a3c, #f04c86 55%, #7252cc);
-  box-shadow: 0 12px 30px rgba(240, 76, 134, 0.48);
 }
 .products-section {
   max-width: 1132px;
@@ -797,7 +804,7 @@ footer .copyright {
     text-align: center;
   }
   .category span {
-    font-size: 16px;
+    font-size: 15px;
   }
   .product-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -858,22 +865,42 @@ footer .copyright {
     max-width: 550px;
     height: 68px;
     min-height: 68px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     overflow-x: auto;
     overflow-y: hidden;
     justify-content: flex-start;
-    padding: 10px;
+    padding: 6px 0;
   }
   .category {
-    height: 46px;
     min-width: 118px;
     flex: 0 0 118px;
-    flex-direction: row;
-    padding: 0 14px;
-    font-size: 10px;
-    line-height: 1.15;
+    height: 46px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #5f6172;
+    font: 700 14px "DM Sans";
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    scroll-snap-align: start;
+    transition: 0.25s ease;
+  }
+  .category:hover {
+    background: rgba(101, 80, 197, 0.08);
+    color: var(--ink);
   }
   .category span {
     font-size: 15px;
+    color: inherit;
   }
   .products-section {
     padding: 0 12px;
@@ -1312,7 +1339,6 @@ body {
 :root[data-theme="dark"] .glass,
 :root[data-theme="dark"] .navbar,
 :root[data-theme="dark"] .product-card,
-:root[data-theme="dark"] .categories,
 :root[data-theme="dark"] footer,
 :root[data-theme="dark"] .search-box,
 :root[data-theme="dark"] .loan-table-wrap {
@@ -1443,8 +1469,48 @@ body {
   line-height: 1.35;
 }
 
-@media (max-width: 760px) {
-  .category.falaa-deals-tab {
-    min-width: 0;
-  }
+/* Final category-tab layout: no outer/background pill */
+.categories {
+  height: 58px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  justify-content: flex-start !important;
+  padding: 6px 0 !important;
+}
+.category {
+  height: 46px !important;
+  min-width: 118px !important;
+  flex: 0 0 118px !important;
+  border: 0 !important;
+  border-radius: 999px;
+  background: transparent !important;
+  flex-direction: row !important;
+  gap: 8px !important;
+  padding: 0 14px !important;
+}
+.category.active {
+  background: transparent !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+}
+.category.active span {
+  color: inherit !important;
+}
+.category.falaa-deals-tab,
+.category.falaa-deals-tab:hover,
+.category.falaa-deals-tab.active {
+  min-width: 150px !important;
+  flex-basis: 150px !important;
+  color: #fff !important;
+  background: linear-gradient(135deg, #ff9a3c, #f04c86 55%, #7252cc) !important;
+  box-shadow: 0 10px 24px rgba(240, 76, 134, 0.38) !important;
+}
+.category.falaa-deals-tab span {
+  color: #fff !important;
 }
