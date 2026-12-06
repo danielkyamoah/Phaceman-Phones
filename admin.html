@@ -240,8 +240,9 @@
     <div class="modal-backdrop" id="modal">
       <form class="modal glass" id="productForm">
         <button type="button" class="close-modal" id="closeModal">×</button
-        ><small>NEW ITEM</small>
-        <h2>Add a product</h2>
+        ><small id="productModalKind">NEW ITEM</small>
+        <h2 id="productModalTitle">Add a product</h2>
+        <input type="hidden" name="index" value="-1" />
         <label
           >Product name<input
             name="name"

@@ -13,7 +13,13 @@ function save() { localStorage.setItem('phacemanProducts', JSON.stringify(produc
 function parsePrice(price) { const amount = Number(String(price).replace(/[^0-9.]/g, '')); return Number.isFinite(amount) ? amount : 0; }
 function render() {
   document.getElementById('productCount').textContent = products.length;
-  rows.innerHTML = products.map((p, i) => `<tr><td><div class="product-cell"><img class="product-thumb" src="${p.image || 'assets/flyer.png'}" alt=""><span>${p.name}</span></div></td><td>${p.category}</td><td><strong>${p.price}</strong></td><td><span class="status">Active</span></td><td><button class="delete-button" aria-label="Delete ${p.name}" onclick="removeProduct(${i})">×</button></td></tr>`).join('');
+  rows.innerHTML = products.map((p, i) => `<tr>
+    <td><div class="product-cell"><img class="product-thumb" src="${escapeHtml(p.image || 'assets/flyer.png')}" alt=""><span>${escapeHtml(p.name)}</span></div></td>
+    <td>${escapeHtml(p.category)}</td>
+    <td><strong>${escapeHtml(p.price)}</strong></td>
+    <td><span class="status">Active</span></td>
+    <td><div class="product-row-actions"><button type="button" class="loan-edit-button" aria-label="Edit ${escapeHtml(p.name)}" onclick="editProduct(${i})">Edit</button><button type="button" class="delete-button" aria-label="Delete ${escapeHtml(p.name)}" onclick="removeProduct(${i})">×</button></div></td>
+  </tr>`).join('');
   renderOrders();
 }
 function escapeHtml(value) {
@@ -87,10 +93,28 @@ loadOnlineOrders();
 setInterval(loadOnlineOrders, 10000);
 
 const modal = document.getElementById('modal');
-document.getElementById('openModal').onclick = () => modal.classList.add('open');
+const productForm = document.getElementById('productForm');
+
+document.getElementById('openModal').onclick = () => {
+  productForm.reset();
+  productForm.elements.index.value = '-1';
+  document.getElementById('productModalKind').textContent = 'NEW ITEM';
+  document.getElementById('productModalTitle').textContent = 'Add a product';
+  modal.classList.add('open');
+};
+window.editProduct = (index) => {
+  const product = products[index];
+  productForm.elements.index.value = index;
+  productForm.elements.name.value = product.name;
+  productForm.elements.category.value = product.category;
+  productForm.elements.price.value = product.price;
+  document.getElementById('productModalKind').textContent = 'EDIT ITEM';
+  document.getElementById('productModalTitle').textContent = 'Edit product';
+  modal.classList.add('open');
+};
 document.getElementById('closeModal').onclick = () => modal.classList.remove('open');
 modal.onclick = e => { if (e.target === modal) modal.classList.remove('open') };
-document.getElementById('productForm').onsubmit = async (event) => {
+productForm.onsubmit = async (event) => {
   event.preventEventDefault?.();
   event.preventDefault();
 
@@ -125,14 +149,27 @@ document.getElementById('productForm').onsubmit = async (event) => {
   try {
     const imageUrl = await uploadFile(data.get('imageFile'), 'image');
     const videoUrl = await uploadFile(data.get('videoFile'), 'video');
+    const index = Number(data.get('index'));
 
-    products.unshift({
-      name: data.get('name'),
-      category: data.get('category'),
-      price: data.get('price'),
-      image: imageUrl || 'assets/flyer.png',
-      video: videoUrl
-    });
+    if (index >= 0) {
+      const existing = products[index];
+      products[index] = {
+        ...existing,
+        name: data.get('name'),
+        category: data.get('category'),
+        price: data.get('price'),
+        image: imageUrl || existing.image,
+        video: videoUrl || existing.video
+      };
+    } else {
+      products.unshift({
+        name: data.get('name'),
+        category: data.get('category'),
+        price: data.get('price'),
+        image: imageUrl || 'assets/flyer.png',
+        video: videoUrl
+      });
+    }
     save();
     event.currentTarget.reset();
     modal.classList.remove('open');
@@ -207,7 +244,7 @@ window.editLoan = (index) => {
   loanForm.elements.downpayment.value = row[2];
   loanForm.elements.payment.value = row[3];
   document.getElementById('loanModalTitle').textContent = 'Edit loan plan';
-  loanModal.claiuytrssList.add('open');
+  loanModal.classList.add('open');
 };
 
 window.removeLoan = (index) => {
