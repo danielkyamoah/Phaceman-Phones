@@ -95,27 +95,28 @@ document.getElementById('productForm').onsubmit = e => { e.preventDefault(); con
 document.getElementById('clearOrders').onclick = async () => {
   if (!confirm('Clear all orders?')) return;
 
-  let clearedOnline = false;
   try {
-    const response = await fetch('/api/orders', { method: 'DELETE' });
-    clearedOnline = response.ok;
+    const response = await fetch('/api/orders', { method: 'DELETE', cache: 'no-store' });
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      alert(result.error || `Could not clear online orders (status ${response.status}).`);
+      return;
+    }
+
+    orders = [];
+    localStorage.setItem('phacemanOrders', '[]');
+    renderOrders();
   } catch (error) {
     console.error('Unable to clear online orders:', error);
+    alert('Could not contact the server to clear online orders.');
   }
-
-  orders = [];
-  localStorage.setItem('phacemanOrders', '[]');
-  renderOrders();
-
-  if (!clearedOnline) alert('Orders were cleared locally, but the online database could not be cleared.');
 };
 
 setInterval(() => {
   const storedProducts = JSON.parse(localStorage.getItem('phacemanProducts') || 'null') || defaults;
-  const storedOrders = JSON.parse(localStorage.getItem('phacemanOrders') || '[]');
-  if (JSON.stringify(products) !== JSON.stringify(storedProducts) || JSON.stringify(orders) !== JSON.stringify(storedOrders)) {
+  if (JSON.stringify(products) !== JSON.stringify(storedProducts)) {
     products = storedProducts;
-    orders = storedOrders;
     render();
   }
 }, 2000);

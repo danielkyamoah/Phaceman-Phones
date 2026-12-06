@@ -41,7 +41,7 @@ document.getElementById('orderModal')?.addEventListener('click', (event) => {
   if (event.target === event.currentTarget) closeOrderModal();
 });
 
-document.getElementById('orderForm')?.addEventListener('submit', async (event) => {
+document.getElementById('orderForm')?.addEventListener('submit', (event) => {
   event.preventDefault();
   if (!pendingOrderProduct) return;
 
@@ -63,47 +63,42 @@ document.getElementById('orderForm')?.addEventListener('submit', async (event) =
     customer
   };
 
-  submitButton.disabled = true;
-  submitButton.textContent = 'Saving order...';
+  const message = encodeURIComponent(`Hello PHACEMAN iCarePro, I would like to order ${pendingOrderProduct.name} (${pendingOrderProduct.price}).\n\nCustomer: ${customer.name}\nPhone: ${customer.phone}\nLocation: ${customer.location}`);
 
-  let savedOnline = false;
-  try {
-    const response = await fetch('/api/orders', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        productName: pendingOrderProduct.name,
-        category: pendingOrderProduct.category,
-        price: pendingOrderProduct.price,
-        customerName: customer.name,
-        customerPhone: customer.phone,
-        customerLocation: customer.location
-      })
-    });
+  closeOrderModal();
+  event.currentTarget.reset();
+  submitButton.disabled = false;
+  submitButton.textContent = 'Place order on WhatsApp';
 
-    if (!response.ok) {
-      const result = await response.json().catch(() => ({}));
-      throw new Error(result.error || 'Could not save the order online.');
-    }
-    savedOnline = true;
-  } catch (error) {
-    console.error(error);
-  }
+  const whatsappWindow = window.open(`https://wa.me/233572797710?text=${message}`, '_blank', 'noopener');
 
   const orders = JSON.parse(localStorage.getItem('phacemanOrders') || '[]');
   orders.unshift(order);
   localStorage.setItem('phacemanOrders', JSON.stringify(orders));
   window.dispatchEvent(new StorageEvent('storage', { key: 'phacemanOrders', newValue: JSON.stringify(orders) }));
 
-  const message = encodeURIComponent(`Hello PHACEMAN iCarePro, I would like to order ${pendingOrderProduct.name} (${pendingOrderProduct.price}).\n\nCustomer: ${customer.name}\nPhone: ${customer.phone}\nLocation: ${customer.location}`);
-  closeOrderModal();
-  event.currentTarget.reset();
-  submitButton.disabled = false;
-  submitButton.textContent = 'Place order on WhatsApp';
-  window.open(`https://wa.me/233572797710?text=${message}`, '_blank', 'noopener');
+  fetch('/api/orders', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      productName: pendingOrderProduct.name,
+      category: pendingOrderProduct.category,
+      price: pendingOrderProduct.price,
+      customerName: customer.name,
+      customerPhone: customer.phone,
+      customerLocation: customer.location
+    })
+  }).then(async (response) => {
+    if (!response.ok) {
+      const result = await response.json().catch(() => ({}));
+      throw new Error(result.error || 'Could not save the order online.');
+    }
+  }).catch((error) => {
+    console.error(error);
+  });
 
-  if (!savedOnline) {
-    alert('The order was saved on this device, but could not be sent to the website database. Please keep the WhatsApp chat open.');
+  if (!whatsappWindow) {
+    window.location.href = `https://wa.me/233572797710?text=${message}`;
   }
 });
 
