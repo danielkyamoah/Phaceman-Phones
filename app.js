@@ -36,6 +36,82 @@ function render(items) {
 }
 render(products);
 
+const catalogModal = document.getElementById('catalogModal');
+const catalogGrid = document.getElementById('catalogGrid');
+const catalogTabs = document.getElementById('catalogTabs');
+const catalogModalTitle = document.getElementById('catalogModalTitle');
+
+function escapeProductText(value) {
+  return String(value ?? '').replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character]);
+}
+
+function renderCatalog(category = 'All') {
+  const categories = ['All', 'Falaa Deals', 'iPhone', 'Accessories', 'Watch', 'AirPods'];
+  catalogTabs.innerHTML = categories.map(item => `
+    <button type="button" class="catalog-tab ${item === category ? 'active' : ''}" data-catalog-category="${escapeProductText(item)}">${escapeProductText(item)}</button>
+  `).join('');
+
+  const items = category === 'All' ? products : products.filter(product => product.category === category);
+  catalogModalTitle.textContent = category === 'All' ? 'All products' : category;
+  catalogGrid.innerHTML = items.map(product => {
+    const details = escapeProductText(product.details || 'No additional faults or usage details listed.');
+    const condition = escapeProductText(product.condition || 'Standard product');
+    const media = product.video
+      ? `<video src="${escapeProductText(product.video)}" controls playsinline preload="metadata"></video>`
+      : `<img src="${escapeProductText(product.image || 'assets/flyer.png')}" alt="${escapeProductText(product.name)}" loading="lazy">`;
+
+    return `
+      <article class="catalog-detail-card">
+        <div class="catalog-detail-media">${media}</div>
+        <div class="catalog-detail-copy">
+          <small>${escapeProductText(product.category)}</small>
+          <h3>${escapeProductText(product.name)}</h3>
+          ${product.category === 'Falaa Deals' ? `<dl><div><dt>Condition</dt><dd>${condition}</dd></div><div><dt>Details / faults</dt><dd>${details}</dd></div></dl>` : ''}
+          <div class="catalog-detail-footer">
+            <strong>${escapeProductText(product.price)}</strong>
+            <button type="button" class="add-button" aria-label="Order ${escapeProductText(product.name)}" onclick="placeCatalogOrder('${escapeProductText(product.name).replace(/'/g, "\\'")}')">+</button>
+          </div>
+        </div>
+      </article>`;
+  }).join('') || '<p class="no-results">No products found in this category.</p>';
+
+  catalogTabs.querySelectorAll('[data-catalog-category]').forEach(tab => {
+    tab.addEventListener('click', () => renderCatalog(tab.dataset.catalogCategory));
+  });
+}
+
+function openCatalog() {
+  renderCatalog('All');
+  catalogModal.classList.add('open');
+  catalogModal.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('catalog-open');
+}
+
+function closeCatalog() {
+  catalogModal.classList.remove('open');
+  catalogModal.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('catalog-open');
+}
+
+window.placeCatalogOrder = (name) => {
+  closeCatalog();
+  placeOrder(name);
+};
+
+document.getElementById('viewAllProducts')?.addEventListener('click', event => {
+  event.preventDefault();
+  openCatalog();
+});
+document.getElementById('closeCatalogModal')?.addEventListener('click', closeCatalog);
+catalogModal?.addEventListener('click', event => {
+  if (event.target === catalogModal) closeCatalog();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && catalogModal?.classList.contains('open')) closeCatalog();
+});
+
 let pendingOrderProduct = null;
 
 window.placeOrder = (identifier) => {

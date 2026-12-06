@@ -117,10 +117,9 @@
       <section class="products-section" id="products">
         <div class="section-heading">
           <div>
-            <span class="kicker">NEW ARRIVALS</span>
             <h2>Featured collection</h2>
           </div>
-          <a href="#">View all <span>→</span></a>
+          <a href="#" id="viewAllProducts">View all <span>→</span></a>
         </div>
         <div class="product-grid" id="productGrid"></div>
       </section>
@@ -309,6 +308,31 @@
         </div>
       </div>
     </footer>
+    <div class="catalog-modal-backdrop" id="catalogModal" aria-hidden="true">
+      <section
+        class="catalog-modal glass"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="catalogModalTitle"
+      >
+        <button
+          type="button"
+          class="catalog-modal-close"
+          id="closeCatalogModal"
+          aria-label="Close catalog"
+        >
+          ×
+        </button>
+        <small>COMPLETE COLLECTION</small>
+        <h2 id="catalogModalTitle">All products</h2>
+        <div
+          class="catalog-modal-tabs"
+          id="catalogTabs"
+          aria-label="Catalog categories"
+        ></div>
+        <div class="catalog-modal-grid" id="catalogGrid"></div>
+      </section>
+    </div>
     <div class="order-modal-backdrop" id="orderModal" aria-hidden="true">
       <form class="order-modal glass" id="orderForm">
         <button
