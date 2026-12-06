@@ -90,7 +90,59 @@ const modal = document.getElementById('modal');
 document.getElementById('openModal').onclick = () => modal.classList.add('open');
 document.getElementById('closeModal').onclick = () => modal.classList.remove('open');
 modal.onclick = e => { if (e.target === modal) modal.classList.remove('open') };
-document.getElementById('productForm').onsubmit = e => { e.preventDefault(); const data = new FormData(e.target); products.unshift({ name: data.get('name'), category: data.get('category'), price: data.get('price'), image: data.get('image') || 'assets/flyer.png' }); save(); e.target.reset(); modal.classList.remove('open'); };
+document.getElementById('productForm').onsubmit = async (event) => {
+  event.preventEventDefault?.();
+  event.preventDefault();
+
+  const submitButton = event.currentTarget.querySelector('[type="submit"]');
+  const data = new FormData(event.currentTarget);
+  submitButton.disabled = true;
+  submitButton.textContent = 'Uploading...';
+
+  async function uploadFile(file, kind) {
+    if (!file || file.size === 0) return '';
+
+    const maxSize = kind === 'image' ? 4 * 1024 * 1024 : 4 * 1024 * 1024;
+    if (file.size > maxSize) throw new Error(kind === 'image' ? 'Image must be 4 MB or smaller.' : 'Video must be 4 MB or smaller.');
+
+    const base64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(',')[1]);
+      reader.onerror = () => reject(new Error('Could not read the selected file.'));
+      reader.readAsDataURL(file);
+    });
+
+    const response = await fetch('/api/uploads', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind, fileName: file.name, mimeType: file.type, base64 })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || 'Could not upload file.');
+    return result.url;
+  }
+
+  try {
+    const imageUrl = await uploadFile(data.get('imageFile'), 'image');
+    const videoUrl = await uploadFile(data.get('videoFile'), 'video');
+
+    products.unshift({
+      name: data.get('name'),
+      category: data.get('category'),
+      price: data.get('price'),
+      image: imageUrl || 'assets/flyer.png',
+      video: videoUrl
+    });
+    save();
+    event.currentTarget.reset();
+    modal.classList.remove('open');
+  } catch (error) {
+    alert(error.message);
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = 'Save product';
+  }
+};
 
 document.getElementById('clearOrders').onclick = async () => {
   if (!confirm('Clear all orders?')) return;

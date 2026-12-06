@@ -259,7 +259,16 @@
             name="price"
             required
             placeholder="e.g. GH₵ 6,499" /></label
-        ><label>Image URL<input name="image" placeholder="https://..." /></label
+        ><label
+          >Image file<input
+            name="imageFile"
+            type="file"
+            accept="image/*" /></label
+        ><label
+          >Video file<input
+            name="videoFile"
+            type="file"
+            accept="video/*" /></label
         ><button class="button primary submit" type="submit">
           Save product
         </button>

@@ -11,7 +11,9 @@ const grid = document.getElementById('productGrid');
 function render(items) {
   grid.innerHTML = items.map((product, index) => `
     <article class="product-card">
-      <div class="product-image"><img src="${product.image}" alt="${product.name}" loading="lazy"></div>
+      <div class="product-image">${product.video
+      ? `<video src="${product.video}" controls playsinline preload="metadata" aria-label="${product.name} video"></video>`
+      : `<img src="${product.image}" alt="${product.name}" loading="lazy">`}</div>
       <div class="product-info"><small>${product.category}</small><h3>${product.name}</h3><div class="price-row"><strong>${product.price}</strong><button class="add-button" aria-label="Order ${product.name}" onclick="placeOrder('${product.name.replace(/'/g, "\\'")}')">+</button></div></div>
     </article>`).join('') || '<p class="no-results">No products found.</p>';
 }

@@ -135,7 +135,10 @@
             const response = await fetch("/api/auth", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ accessToken: data.session.access_token }),
+              body: JSON.stringify({
+                accessToken: data.session.access_token,
+                refreshToken: data.session.refresh_token,
+              }),
             });
             const result = await response.json().catch(() => ({}));
 
