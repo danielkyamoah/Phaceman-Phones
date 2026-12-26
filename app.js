@@ -8,6 +8,10 @@ const defaults = [
 let products = JSON.parse(localStorage.getItem('phacemanProducts') || 'null') || defaults;
 const grid = document.getElementById('productGrid');
 
+function displayCategory(category) {
+  return category === 'Accessories' ? 'Laptops' : category;
+}
+
 async function loadOnlineProducts() {
   try {
     const response = await fetch('/api/products', { cache: 'no-store' });
@@ -17,6 +21,7 @@ async function loadOnlineProducts() {
       products = result.products;
       localStorage.setItem('phacemanProducts', JSON.stringify(products));
       render(products);
+      updateSearchResults();
     }
   } catch (error) {
     console.error('Unable to load products:', error);
@@ -26,6 +31,7 @@ loadOnlineProducts();
 setInterval(loadOnlineProducts, 10000);
 
 function render(items) {
+  items = items.slice(0, 4);
   grid.innerHTML = items.map((product, index) => `
     <article class="product-card">
       <div class="product-image">${product.video
@@ -48,12 +54,12 @@ function escapeProductText(value) {
 }
 
 function renderCatalog(category = 'All') {
-  const categories = ['All', 'Falaa Deals', 'iPhone', 'Accessories', 'Watch', 'AirPods'];
+  const categories = ['All', 'Falaa Deals', 'iPhone', 'Laptops', 'Watch', 'AirPods'];
   catalogTabs.innerHTML = categories.map(item => `
     <button type="button" class="catalog-tab ${item === category ? 'active' : ''}" data-catalog-category="${escapeProductText(item)}">${escapeProductText(item)}</button>
   `).join('');
 
-  const items = category === 'All' ? products : products.filter(product => product.category === category);
+  const items = category === 'All' ? products : products.filter(product => displayCategory(product.category) === category);
   catalogModalTitle.textContent = category === 'All' ? 'All products' : category;
   catalogGrid.innerHTML = items.map(product => {
     const details = escapeProductText(product.details || 'No additional faults or usage details listed.');
@@ -66,7 +72,7 @@ function renderCatalog(category = 'All') {
       <article class="catalog-detail-card">
         <div class="catalog-detail-media">${media}</div>
         <div class="catalog-detail-copy">
-          <small>${escapeProductText(product.category)}</small>
+          <small>${escapeProductText(displayCategory(product.category))}</small>
           <h3>${escapeProductText(product.name)}</h3>
           ${product.category === 'Falaa Deals' ? `<dl><div><dt>Condition</dt><dd>${condition}</dd></div><div><dt>Details / faults</dt><dd>${details}</dd></div></dl>` : ''}
           <div class="catalog-detail-footer">
@@ -201,34 +207,85 @@ document.querySelectorAll('.category').forEach(button => button.addEventListener
   document.querySelectorAll('.category').forEach(b => b.classList.remove('active'));
   button.classList.add('active');
   const category = button.dataset.category;
-  render(category === 'All' ? products : products.filter(p => p.category === category));
+  render(category === 'All' ? products : products.filter(p => displayCategory(p.category) === category));
 }));
 
 const searchPanel = document.getElementById('searchPanel');
 const searchInput = document.getElementById('searchInput');
 const searchButton = document.getElementById('searchButton');
-searchButton?.addEventListener('click', () => {
-  const open = searchPanel.classList.toggle('open');
-  searchButton.setAttribute('aria-expanded', String(open));
-  if (open) { searchInput.focus(); }
-});
-document.getElementById('closeSearch')?.addEventListener('click', () => {
+const searchResults = document.getElementById('searchResults');
+const searchStatus = document.getElementById('searchStatus');
+const searchResultList = document.getElementById('searchResultList');
+
+function updateSearchResults() {
+  const terms = searchInput.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  searchResults.hidden = terms.length === 0;
+  searchResultList.replaceChildren();
+  if (!terms.length) {
+    searchStatus.textContent = '';
+    return;
+  }
+
+  const categoryKeywords = { iPhone: 'iPhones', Watch: 'Apple Watch watches' };
+  const matches = products.filter(product => {
+    const text = [product.name, product.category, displayCategory(product.category),
+      categoryKeywords[product.category], product.price, product.condition, product.details].join(' ').toLowerCase();
+    return terms.every(term => text.includes(term));
+  });
+  searchStatus.textContent = matches.length
+    ? `${matches.length} product${matches.length === 1 ? '' : 's'} found`
+    : 'No products found. Try another search.';
+
+  matches.forEach(product => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'search-result';
+    const name = document.createElement('span');
+    name.textContent = product.name;
+    const price = document.createElement('strong');
+    price.textContent = product.price;
+    button.append(name, price);
+    button.addEventListener('click', () => {
+      closeSearchPanel();
+      placeOrder(product.name);
+    });
+    searchResultList.append(button);
+  });
+}
+
+function closeSearchPanel() {
   searchPanel.classList.remove('open');
   searchButton.setAttribute('aria-expanded', 'false');
   searchInput.value = '';
-  render(products);
+  updateSearchResults();
+}
+
+searchButton?.addEventListener('click', () => {
+  if (searchPanel.classList.contains('open')) {
+    closeSearchPanel();
+  } else {
+    searchPanel.classList.add('open');
+    searchButton.setAttribute('aria-expanded', 'true');
+    searchInput.focus();
+  }
 });
-searchInput?.addEventListener('input', () => {
-  const term = searchInput.value.trim().toLowerCase();
-  render(products.filter(p => `${p.name} ${p.category} ${p.price}`.toLowerCase().includes(term)));
-  document.querySelectorAll('.category').forEach(b => b.classList.remove('active'));
-  document.getElementById('products')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+document.getElementById('closeSearch')?.addEventListener('click', closeSearchPanel);
+searchInput?.addEventListener('input', updateSearchResults);
+searchPanel?.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    closeSearchPanel();
+    searchButton.focus();
+  }
+  if (event.key === 'Enter' && event.target === searchInput) {
+    searchResultList.querySelector('button')?.focus();
+  }
 });
 
 window.addEventListener('storage', (event) => {
   if (event.key === 'phacemanProducts') {
     products = JSON.parse(event.newValue || 'null') || defaults;
     render(products);
+    updateSearchResults();
   }
 });
 

@@ -49,12 +49,18 @@
         <input
           id="searchInput"
           type="search"
-          placeholder="Search products or categories…"
+          placeholder="Search iPhones, laptops, AirPods, watches…"
+          aria-label="Search store products"
+          aria-controls="searchResults"
           autocomplete="off"
         />
         <button type="button" id="closeSearch" aria-label="Close search">
           ×
         </button>
+      </div>
+      <div id="searchResults" class="search-results" hidden>
+        <p id="searchStatus" role="status"></p>
+        <div id="searchResultList" class="search-result-list"></div>
       </div>
     </section>
 
@@ -103,8 +109,8 @@
         <button class="category" data-category="iPhone">
           <span></span>iPhones
         </button>
-        <button class="category" data-category="Accessories">
-          <span>⌁</span>Accessories
+        <button class="category" data-category="Laptops">
+          <span>▣</span>Laptops
         </button>
         <button class="category" data-category="Watch">
           <span>◷</span>Apple Watch
@@ -119,7 +125,7 @@
           <div>
             <h2>Featured collection</h2>
           </div>
-          <a href="#" id="viewAllProducts">View all <span>→</span></a>
+          <a href="#catalogModal" id="viewAllProducts" class="button primary">View all products <span>→</span></a>
         </div>
         <div class="product-grid" id="productGrid"></div>
       </section>

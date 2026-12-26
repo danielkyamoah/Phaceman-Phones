@@ -143,7 +143,7 @@ window.editProduct = (index) => {
   const product = products[index];
   productForm.elements.index.value = index;
   productForm.elements.name.value = product.name;
-  productForm.elements.category.value = product.category;
+  productForm.elements.category.value = product.category === 'Accessories' ? 'Laptops' : product.category;
   productForm.elements.condition.value = product.condition || '';
   productForm.elements.details.value = product.details || '';
   productForm.elements.price.value = product.price;
