@@ -37,7 +37,7 @@ function render(items) {
       <div class="product-image">${product.video
       ? `<video src="${product.video}" controls playsinline preload="metadata" aria-label="${product.name} video"></video>`
       : `<img src="${product.image}" alt="${product.name}" loading="lazy">`}</div>
-      <div class="product-info"><small>${product.category}</small><h3>${product.name}</h3>${product.category === 'Falaa Deals' ? `<div class="falaa-details"><strong>${product.condition || 'Second-hand'}</strong>${product.details ? `<span>${product.details}</span>` : ''}</div>` : ''}<div class="price-row"><strong>${product.price}</strong><button class="add-button" aria-label="Order ${product.name}" onclick="placeOrder('${product.name.replace(/'/g, "\\'")}')">+</button></div></div>
+      <div class="product-info"><small>${escapeProductText(displayCategory(product.category))}</small><h3>${escapeProductText(product.name)}</h3>${product.category === 'Falaa Deals' ? `<div class="falaa-details"><strong>${escapeProductText(product.condition || 'Second-hand')}</strong>${product.details ? `<span>${escapeProductText(product.details)}</span>` : ''}</div>` : ''}<div class="price-row"><strong>${escapeProductText(product.price)}</strong><button class="add-button" aria-label="Add ${escapeProductText(product.name)} to cart" data-add-cart="${products.indexOf(product)}">+</button></div></div>
     </article>`).join('') || '<p class="no-results">No products found.</p>';
 }
 render(products);
@@ -77,7 +77,7 @@ function renderCatalog(category = 'All') {
           ${product.category === 'Falaa Deals' ? `<dl><div><dt>Condition</dt><dd>${condition}</dd></div><div><dt>Details / faults</dt><dd>${details}</dd></div></dl>` : ''}
           <div class="catalog-detail-footer">
             <strong>${escapeProductText(product.price)}</strong>
-            <button type="button" class="add-button" aria-label="Order ${escapeProductText(product.name)}" onclick="placeCatalogOrder('${escapeProductText(product.name).replace(/'/g, "\\'")}')">+</button>
+            <button type="button" class="add-button" aria-label="Add ${escapeProductText(product.name)} to cart" data-add-cart="${products.indexOf(product)}">+</button>
           </div>
         </div>
       </article>`;
@@ -118,9 +118,143 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && catalogModal?.classList.contains('open')) closeCatalog();
 });
 
+const cartModal = document.getElementById('cartModal');
+const cartItems = document.getElementById('cartItems');
+const checkoutCart = document.getElementById('checkoutCart');
+let cart = JSON.parse(localStorage.getItem('phacemanCart') || '[]');
+let cartCheckout = false;
+let cartNoticeTimer;
+
+function cartPrice(price) {
+  const amount = String(price || '').replace(/,/g, '').match(/\d+(?:\.\d+)?/);
+  return amount ? Number(amount[0]) : 0;
+}
+
+function formatCartPrice(amount) {
+  return `GH₵ ${amount.toLocaleString('en-GH', { maximumFractionDigits: 2 })}`;
+}
+
+function cartTotal() {
+  return cart.reduce((sum, item) => sum + cartPrice(item.price) * item.quantity, 0);
+}
+
+function saveCart() {
+  localStorage.setItem('phacemanCart', JSON.stringify(cart));
+  renderCart();
+}
+
+function renderCart() {
+  const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+  document.getElementById('cartCount').textContent = count;
+  document.getElementById('catalogCartCount').textContent = count;
+  cartItems.replaceChildren();
+  if (!cart.length) {
+    const empty = document.createElement('p');
+    empty.textContent = 'Your cart is empty. Add products using the + buttons.';
+    cartItems.append(empty);
+  }
+  cart.forEach((item, index) => {
+    const row = document.createElement('div');
+    row.className = 'cart-item';
+    const description = document.createElement('div');
+    const name = document.createElement('strong');
+    name.textContent = item.name;
+    const price = document.createElement('small');
+    price.textContent = formatCartPrice(cartPrice(item.price) * item.quantity);
+    description.append(name, price);
+    const controls = document.createElement('div');
+    controls.className = 'cart-quantity';
+    const makeButton = (label, text, action) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-label', label);
+      button.textContent = text;
+      button.addEventListener('click', action);
+      return button;
+    };
+    controls.append(
+      makeButton(`Decrease ${item.name} quantity`, '−', () => {
+        if (--item.quantity <= 0) cart.splice(index, 1);
+        saveCart();
+      }),
+      document.createTextNode(String(item.quantity)),
+      makeButton(`Increase ${item.name} quantity`, '+', () => {
+        item.quantity = Math.min(99, item.quantity + 1);
+        saveCart();
+      }),
+      makeButton(`Remove ${item.name}`, '×', () => {
+        cart.splice(index, 1);
+        saveCart();
+      })
+    );
+    row.append(description, controls);
+    cartItems.append(row);
+  });
+  document.getElementById('cartTotal').textContent = `Total: ${formatCartPrice(cartTotal())}`;
+  checkoutCart.disabled = !cart.length;
+}
+
+function addToCart(product) {
+  if (!product) return;
+  const existing = cart.find(item => item.name === product.name &&
+    item.category === product.category && item.price === product.price);
+  if (existing) existing.quantity = Math.min(99, existing.quantity + 1);
+  else cart.push({ name: product.name, category: product.category, price: product.price, quantity: 1 });
+  saveCart();
+  const notice = document.getElementById('cartNotice');
+  notice.textContent = `${product.name} added to cart.`;
+  notice.classList.add('visible');
+  clearTimeout(cartNoticeTimer);
+  cartNoticeTimer = setTimeout(() => notice.classList.remove('visible'), 2200);
+}
+
+function openCart() {
+  closeCatalog();
+  renderCart();
+  cartModal.classList.add('open');
+  cartModal.setAttribute('aria-hidden', 'false');
+  document.getElementById('closeCartModal').focus();
+}
+
+function closeCart() {
+  cartModal.classList.remove('open');
+  cartModal.setAttribute('aria-hidden', 'true');
+}
+
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-add-cart]');
+  if (button) addToCart(products[Number(button.dataset.addCart)]);
+});
+document.getElementById('cartButton').addEventListener('click', openCart);
+document.getElementById('catalogCartButton').addEventListener('click', openCart);
+document.getElementById('closeCartModal').addEventListener('click', closeCart);
+cartModal.addEventListener('click', event => {
+  if (event.target === cartModal) closeCart();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && cartModal.classList.contains('open')) closeCart();
+});
+checkoutCart.addEventListener('click', () => {
+  if (!cart.length) return;
+  const lines = cart.map(item => `${item.quantity} × ${item.name} (${formatCartPrice(cartPrice(item.price) * item.quantity)})`);
+  pendingOrderProduct = {
+    name: lines.join('; '),
+    category: 'Cart',
+    price: formatCartPrice(cartTotal())
+  };
+  cartCheckout = true;
+  closeCart();
+  document.getElementById('orderProductSummary').textContent = `${lines.join('\n')}\nTotal: ${pendingOrderProduct.price}`;
+  document.getElementById('orderModal').classList.add('open');
+  document.getElementById('orderModal').setAttribute('aria-hidden', 'false');
+  document.getElementById('customerName').focus();
+});
+renderCart();
+
 let pendingOrderProduct = null;
 
 window.placeOrder = (identifier) => {
+  cartCheckout = false;
   pendingOrderProduct = typeof identifier === 'number'
     ? products[identifier]
     : products.find(item => item.name === identifier);
@@ -164,14 +298,18 @@ document.getElementById('orderForm')?.addEventListener('submit', (event) => {
     customer
   };
 
-  const message = encodeURIComponent(`Hello PHACEMAN iCarePro, I would like to order ${pendingOrderProduct.name} (${pendingOrderProduct.price}).\n\nCustomer: ${customer.name}\nPhone: ${customer.phone}\nLocation: ${customer.location}`);
+  const message = encodeURIComponent(`Hello PHACEMAN iCarePro, I would like to order\n${pendingOrderProduct.name}\nTotal: ${pendingOrderProduct.price}\n\nCustomer: ${customer.name}\nPhone: ${customer.phone}\nLocation: ${customer.location}`);
 
   closeOrderModal();
   event.currentTarget.reset();
   submitButton.disabled = false;
   submitButton.textContent = 'Place order on WhatsApp';
 
-  const whatsappWindow = window.open(`https://wa.me/233572797710?text=${message}`, '_blank', 'noopener');
+  if (cartCheckout) {
+    cart = [];
+    saveCart();
+    cartCheckout = false;
+  }
 
   const orders = JSON.parse(localStorage.getItem('phacemanOrders') || '[]');
   orders.unshift(order);
@@ -180,6 +318,7 @@ document.getElementById('orderForm')?.addEventListener('submit', (event) => {
 
   fetch('/api/orders', {
     method: 'POST',
+    keepalive: true,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       productName: pendingOrderProduct.name,
@@ -198,9 +337,7 @@ document.getElementById('orderForm')?.addEventListener('submit', (event) => {
     console.error(error);
   });
 
-  if (!whatsappWindow) {
-    window.location.href = `https://wa.me/233572797710?text=${message}`;
-  }
+  window.location.href = `https://wa.me/233572797710?text=${message}`;
 });
 
 document.querySelectorAll('.category').forEach(button => button.addEventListener('click', () => {
@@ -246,8 +383,7 @@ function updateSearchResults() {
     price.textContent = product.price;
     button.append(name, price);
     button.addEventListener('click', () => {
-      closeSearchPanel();
-      placeOrder(product.name);
+      addToCart(product);
     });
     searchResultList.append(button);
   });
